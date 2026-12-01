@@ -242,7 +242,7 @@
             {{-- JUMLAH CO SHOPEE --}}
             <div>
               <p class="text-sm text-slate-500">Jumlah CO Shopee</p>
-              <p class="mt-1 text-3xl font-bold text-slate-900">{{ number_format($pricePerItem / 600, 0, ',', '.') }}</p>
+              <p class="mt-1 text-3xl font-bold text-slate-900">{{ number_format($pricePerItem / ($shopeeUnitPrice ?? 600), 0, ',', '.') }}</p>
             </div>
 
             {{-- TOTAL --}}
@@ -341,7 +341,7 @@
           <div class="border-t border-slate-200 pt-6">
             <div class="flex items-end justify-between gap-8">
               <span class="text-sm text-slate-500">Jumlah CO Shopee</span>
-              <span class="text-xl font-bold">{{ number_format($pricePerItem / 600, 0, ',', '.') }}</span>
+              <span class="text-xl font-bold">{{ number_format($pricePerItem / ($shopeeUnitPrice ?? 600), 0, ',', '.') }}</span>
             </div>
 
             <div class="mt-2 flex items-end justify-between gap-8">
@@ -359,7 +359,7 @@
             <p class="text-xs font-semibold text-slate-600">Keterangan Perhitungan Harga</p>
 
             <div class="mt-3 space-y-3 text-xs leading-5 text-slate-400">
-              <p>Untuk perhitungan biaya cetak, kami menggunakan dua metode tergantung kompleksitas modelnya. Jika rasio waktu cetak terhadap berat di bawah 2,5, maka perhitungan menggunakan harga per gram. Namun, jika rasionya di atas atau sama dengan 2,5, maka perhitungan menggunakan harga per jam cetak. Hal ini karena ada beberapa model yang ringan tetapi membutuhkan waktu cetak yang lama, misalnya karena memiliki banyak detail atau support. Dalam kondisi tersebut, biaya lebih dipengaruhi oleh durasi mesin bekerja dibandingkan berat filamennya.</p>
+              <p>Untuk perhitungan biaya cetak, kami menggunakan dua metode tergantung kompleksitas modelnya. Jika rasio waktu cetak terhadap berat di bawah {{ number_format($ratioLimit ?? 2.5, 1, ',', '.') }}, maka perhitungan menggunakan harga per gram (Rp{{ number_format($pricePerGram ?? 600, 0, ',', '.') }}/g). Namun, jika rasionya di atas atau sama dengan {{ number_format($ratioLimit ?? 2.5, 1, ',', '.') }}, maka perhitungan menggunakan harga per jam cetak (Rp{{ number_format($pricePerHour ?? 25000, 0, ',', '.') }}/jam). Hal ini karena ada beberapa model yang ringan tetapi membutuhkan waktu cetak yang lama, misalnya karena memiliki banyak detail atau support. Dalam kondisi tersebut, biaya lebih dipengaruhi oleh durasi mesin bekerja dibandingkan berat filamennya.</p>
             </div>
           </div>
         </div>

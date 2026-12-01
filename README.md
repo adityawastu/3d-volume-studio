@@ -1,58 +1,190 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Volume Studio — 3D Printing Management & Finance Dashboard
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi manajemen operasional dan keuangan untuk studio layanan **3D Printing**. Dilengkapi dengan kalkulator harga otomatis (mendukung ekstraksi file slicer `.gcode` dan `.3mf` langsung di browser), manajemen pesanan, serta pencatatan keuangan (pemasukan manual, import mutasi penghasilan Shopee, dan tracking pengeluaran).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Kalkulator Harga Otomatis & Slicer Parser:**
+  - Ekstraksi otomatis berat filamen, estimasi waktu cetak, dan pratinjau thumbnail 3D langsung dari file `.gcode` atau `.3mf` (menggunakan JSZip di sisi klien).
+  - Algoritma harga dinamis:
+    - Rasio waktu terhadap berat: $\text{Rasio} = \frac{\text{Total Menit}}{\text{Berat (gram)}}$
+    - **Metode Berat:** Jika rasio $< 2.5$, tarif dihitung $\text{Rp } 600\text{/gram}$.
+    - **Metode Waktu:** Jika rasio $\ge 2.5$, tarif dihitung $\text{Rp } 25.000\text{/jam}$.
+    - Biaya tambahan platform: $8.25\%$ + biaya tetap (fixed cost) $\text{Rp } 3.750$.
+  - Generate nomor referensi otomatis berformat `ORD-YYYYMMDD-XXXX`.
+  - Ekspor/unduh rincian kalkulasi menjadi gambar (via `html-to-image`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Manajemen Pesanan (Orders):**
+  - Pelacakan status pesanan: `Pending`, `Fixed` (dikonfirmasi), dan `Cancelled`.
+  - Pencarian cepat pesanan berdasarkan nomor referensi.
 
-## Learning Laravel
+- **Manajemen Keuangan (Finance):**
+  - **Pemasukan (Incomes):**
+    - Input manual transaksi pesanan non-marketplace.
+    - **Import Excel Shopee:** Membaca laporan "Penghasilan" Shopee (`.xlsx`/`.xls`), deteksi duplikasi pesanan otomatis via cache token, dan konfirmasi impor data mutasi bersih/bruto.
+    - Metrik bulanan: Total pemasukan, pemasukan dari Shopee, dan pemasukan manual.
+  - **Pengeluaran (Expenses):**
+    - Kategori pengeluaran: Material, Packaging, Marketing, Refund, Peralatan, Finishing, Operasional, Lainnya.
+    - Filter berdasarkan kategori, rentang bulan, dan pencarian teks.
+    - Ringkasan otomatis total pengeluaran per bulan.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Dashboard Analitik:**
+  - Ringkasan total pesanan terkonfirmasi, total pendapatan (*revenue*), serta antrean cetak.
+  - Daftar 5 pesanan terbaru yang telah difiksasi.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Manajemen Pengguna & Autentikasi:**
+  - Login berbasis sesi dan peran pengguna (`admin` dan user umum).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## 🛠️ Tech Stack
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Backend Framework:** Laravel 13 (PHP 8.3)
+- **Database:** SQLite (default) / MySQL / PostgreSQL
+- **Frontend & Styling:** Blade Templates, Tailwind CSS v4, Vite 8
+- **Client-Side Libraries:**
+  - `jszip`: Parsing dan pembacaan arsip file slicer 3D `.gcode` & `.3mf`.
+  - `html-to-image`: Snapshot elemen DOM menjadi format gambar.
+- **Excel Processor:** `phpoffice/phpspreadsheet` untuk memproses file mutasi pesanan.
+- **Code Quality & Formatting:** Laravel Pint (PHP) & Prettier (Blade & JS).
+
+---
+
+## 📋 Prasyarat
+
+Pastikan lingkungan lokal Anda memenuhi persyaratan berikut:
+- **PHP** $\ge 8.3$ dengan ekstensi: `pdo`, `mbstring`, `openssl`, `zip`, `gd`/`imagick`, `fileinfo`.
+- **Composer** $\ge 2.x$
+- **Node.js** $\ge 18.x$ & **npm**
+
+---
+
+## ⚙️ Panduan Instalasi
+
+1. **Clone repositori:**
+   ```bash
+   git clone https://github.com/username/volume-studio.git
+   cd volume-studio
+   ```
+
+2. **Instal dependensi PHP & Node.js:**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Konfigurasi Lingkungan (`.env`):**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Siapkan Database & Jalankan Migrasi + Seeder:**
+   ```bash
+   touch database/database.sqlite
+   php artisan migrate --seed
+   ```
+
+5. **Build Aset Frontend:**
+   ```bash
+   npm run build
+   ```
+
+---
+
+## 🧑‍💻 Menjalankan Server Pengembangan
+
+Jalankan perintah berikut untuk memulai server lokal:
 
 ```bash
-composer require laravel/boost --dev
+composer run dev
+```
+*Perintah ini akan menjalankan server PHP artisan dan Vite bundler secara bersamaan.*
 
-php artisan boost:install
+Atau jalankan secara terpisah di dua terminal:
+```bash
+# Terminal 1: Backend
+php artisan serve
+
+# Terminal 2: Vite Dev Server
+npm run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka peramban di `http://127.0.0.1:8000`.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🔑 Akun Default (Seeder)
 
-## Code of Conduct
+Setelah menjalankan `php artisan migrate --seed`, akun bawaan berikut siap digunakan:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Email | Password | Role |
+|---|---|---|
+| `admin@volumestudio.com` | `password` | `admin` |
+| `test@example.com` | `password` | User |
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 📁 Struktur Direktori Proyek
 
-## License
+```text
+app/
+├── Http/Controllers/
+│   ├── AuthController.php          # Otentikasi & login/logout
+│   ├── CalculatorController.php    # Formulasi harga & parsing kalkulasi
+│   ├── DashboardController.php     # Ringkasan analitik & metrik
+│   ├── ExpenseController.php       # Manajemen data pengeluaran
+│   ├── IncomeController.php        # Pemasukan & parser Excel Shopee
+│   └── OrderController.php         # Manajemen status order pesanan
+└── Models/
+    ├── Calculation.php             # Data kalkulasi & order
+    ├── Expense.php                 # Data pengeluaran
+    ├── Income.php                  # Data pemasukan (Shopee & Manual)
+    └── User.php                    # Data user dan role admin
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+resources/
+├── css/app.css                     # Tailwind CSS v4 setup
+├── js/app.js                       # Entry point (JSZip & html-to-image)
+└── views/
+    ├── auth/                       # Halaman login
+    ├── calculator/                 # Form kalkulator cetak & riwayat
+    ├── dashboard/                  # Tampilan ringkasan dashboard
+    ├── finance/                    # View Pemasukan & Pengeluaran
+    ├── layouts/                    # Layout dashboard dan auth
+    └── orders/                     # Manajemen list order
+
+routes/
+└── web.php                         # Daftar rute aplikasi
+```
+
+---
+
+## 🧪 Pengujian & Kode Standar
+
+- **Menjalankan Unit/Feature Tests:**
+  ```bash
+  php artisan test
+  ```
+
+- **Format Kode PHP (Laravel Pint):**
+  ```bash
+  npm run format:php
+  ```
+
+- **Format Template & Aset (Prettier):**
+  ```bash
+  npm run format
+  ```
+
+- **Cek & Perbaiki Seluruh Kode:**
+  ```bash
+  npm run fix
+  ```
+
+---
+
+## 📄 Lisensi
+
+Proyek ini dilisensikan di bawah lisensi [MIT](LICENSE).

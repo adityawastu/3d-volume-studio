@@ -61,14 +61,9 @@
             required
           >
             <option value="">Pilih kategori</option>
-            <option value="Material">Material</option>
-            <option value="Packaging">Packaging</option>
-            <option value="Marketing">Marketing</option>
-            <option value="Refund">Refund</option>
-            <option value="Peralatan">Peralatan</option>
-            <option value="Finishing">Finishing</option>
-            <option value="Operasional">Operasional</option>
-            <option value="Lainnya">Lainnya</option>
+            @foreach ($categories ?? \App\Models\Setting::getExpenseCategories() as $cat)
+              <option value="{{ $cat }}" {{ old('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+            @endforeach
           </select>
         </div>
 

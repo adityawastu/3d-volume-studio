@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expense;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -10,16 +11,7 @@ class ExpenseController extends Controller
 {
     public function index(Request $request)
     {
-        $categories = [
-            'Material',
-            'Packaging',
-            'Marketing',
-            'Refund',
-            'Peralatan',
-            'Finishing',
-            'Operasional',
-            'Lainnya',
-        ];
+        $categories = Setting::getExpenseCategories();
 
         $search = $request->input('q');
         $selectedCategory = $request->input('category');
@@ -28,9 +20,9 @@ class ExpenseController extends Controller
         $query = Expense::query()
             ->when($search, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
-                    $query->where('name', 'like', '%' . $search . '%')
-                        ->orWhere('category', 'like', '%' . $search . '%')
-                        ->orWhere('notes', 'like', '%' . $search . '%');
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('category', 'like', '%'.$search.'%')
+                        ->orWhere('notes', 'like', '%'.$search.'%');
                 });
             })
             ->when($selectedCategory, function ($query, $selectedCategory) {
@@ -70,16 +62,7 @@ class ExpenseController extends Controller
 
     public function store(Request $request)
     {
-        $categories = [
-            'Material',
-            'Packaging',
-            'Marketing',
-            'Refund',
-            'Peralatan',
-            'Finishing',
-            'Operasional',
-            'Lainnya',
-        ];
+        $categories = Setting::getExpenseCategories();
 
         $validated = $request->validate([
             'expense_date' => ['required', 'date'],
@@ -102,16 +85,7 @@ class ExpenseController extends Controller
 
     public function update(Request $request, Expense $expense)
     {
-        $categories = [
-            'Material',
-            'Packaging',
-            'Marketing',
-            'Refund',
-            'Peralatan',
-            'Finishing',
-            'Operasional',
-            'Lainnya',
-        ];
+        $categories = array_values(array_unique(array_merge(Setting::getExpenseCategories(), [$expense->category])));
 
         $validated = $request->validate([
             'expense_date' => ['required', 'date'],
@@ -131,7 +105,6 @@ class ExpenseController extends Controller
             ->route('finance.expenses.index')
             ->with('success', 'Pengeluaran berhasil diperbarui.');
     }
-
 
     public function destroy(Expense $expense)
     {

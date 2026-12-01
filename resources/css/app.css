@@ -5,5 +5,90 @@
 
 @theme {
   --font-sans:
-    'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+}
+
+/* ==========================================================================
+   Sidebar Transitions & Hover-Expand in Collapsed State
+   ========================================================================== */
+
+#app-sidebar {
+  overflow-x: hidden;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#main-content-wrapper {
+  transition: padding-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Sleek minimalist scrollbar for sidebar nav */
+#app-sidebar nav::-webkit-scrollbar {
+  width: 4px;
+}
+#app-sidebar nav::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+#app-sidebar nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Desktop icon-only & hover-expand behavior */
+@media (min-width: 1024px) {
+  /* Default collapsed mode (when mouse is NOT hovering over sidebar) */
+  html.sidebar-collapsed #app-sidebar {
+    width: 5rem !important; /* 80px */
+  }
+
+  html.sidebar-collapsed #main-content-wrapper {
+    padding-left: 5rem !important; /* 80px */
+  }
+
+  html.sidebar-collapsed #app-sidebar:not(:hover) nav {
+    overflow-y: hidden !important;
+  }
+
+  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-text,
+  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-chevron,
+  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-badge,
+  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-sub-items {
+    display: none !important;
+  }
+
+  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-header {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-nav-item {
+    justify-content: center !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  /* When mouse HOVERS over collapsed sidebar: expands to full width as overlay */
+  html.sidebar-collapsed #app-sidebar:hover {
+    width: 16rem !important; /* 256px / w-64 */
+    box-shadow: 4px 0 24px -4px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Toggle icon state */
+html.sidebar-collapsed .sidebar-icon-expanded {
+  display: none !important;
+}
+
+html.sidebar-collapsed .sidebar-icon-collapsed {
+  display: block !important;
+}
+
+/* Mobile collapsible nav */
+@media (max-width: 1023px) {
+  html.sidebar-collapsed #app-sidebar nav {
+    display: none !important;
+  }
 }

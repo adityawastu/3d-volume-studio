@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Income;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
@@ -19,12 +21,14 @@ class IncomeController extends Controller
 
     public function store(Request $request)
     {
+        $paymentMethods = Setting::getPaymentMethods();
+
         $validated = $request->validate([
             'income_date' => ['required', 'date'],
             'customer_name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'min:0'],
-            'payment_method' => ['required', 'string', 'max:100'],
+            'payment_method' => ['required', 'string', 'max:100', Rule::in($paymentMethods)],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -44,6 +48,46 @@ class IncomeController extends Controller
         return redirect()
             ->route('finance.incomes.index')
             ->with('success', 'Pemasukan berhasil disimpan.');
+    }
+
+    public function update(Request $request, Income $income)
+    {
+        $paymentMethods = array_values(array_unique(array_merge(
+            Setting::getPaymentMethods(),
+            array_filter([$income->payment_method])
+        )));
+
+        $validated = $request->validate([
+            'income_date' => ['required', 'date'],
+            'customer_name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:255'],
+            'amount' => ['required', 'numeric', 'min:0'],
+            'payment_method' => ['required', 'string', 'max:100', Rule::in($paymentMethods)],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $income->update([
+            'income_date' => $validated['income_date'],
+            'customer_name' => $validated['customer_name'],
+            'description' => $validated['description'],
+            'gross_amount' => $validated['amount'],
+            'amount' => $validated['amount'],
+            'payment_method' => $validated['payment_method'],
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('finance.incomes.index')
+            ->with('success', 'Pemasukan berhasil diperbarui.');
+    }
+
+    public function destroy(Income $income)
+    {
+        $income->delete();
+
+        return redirect()
+            ->route('finance.incomes.index')
+            ->with('success', 'Pemasukan berhasil dihapus.');
     }
 
     public function previewImport(Request $request)
@@ -87,13 +131,13 @@ class IncomeController extends Controller
 
         $newRows = array_filter(
             $rows,
-            fn($row) => !$row['duplicate']
+            fn ($row) => ! $row['duplicate']
         );
 
         $token = (string) Str::uuid();
 
         Cache::put(
-            'income_import_' . $token,
+            'income_import_'.$token,
             $rows,
             now()->addMinutes(30)
         );
@@ -126,11 +170,11 @@ class IncomeController extends Controller
             'import_token' => ['required', 'uuid'],
         ]);
 
-        $cacheKey = 'income_import_' . $request->import_token;
+        $cacheKey = 'income_import_'.$request->import_token;
 
         $rows = Cache::get($cacheKey);
 
-        if (!$rows) {
+        if (! $rows) {
             return redirect()
                 ->route('finance.incomes.index')
                 ->with('error', 'Data import sudah kedaluwarsa. Upload file kembali.');
@@ -146,6 +190,7 @@ class IncomeController extends Controller
 
             if ($exists) {
                 $skipped++;
+
                 continue;
             }
 
@@ -187,10 +232,10 @@ class IncomeController extends Controller
         $query = Income::query()
             ->when($search, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
-                    $query->where('reference_no', 'like', '%' . $search . '%')
-                        ->orWhere('external_order_no', 'like', '%' . $search . '%')
-                        ->orWhere('customer_name', 'like', '%' . $search . '%')
-                        ->orWhere('description', 'like', '%' . $search . '%');
+                    $query->where('reference_no', 'like', '%'.$search.'%')
+                        ->orWhere('external_order_no', 'like', '%'.$search.'%')
+                        ->orWhere('customer_name', 'like', '%'.$search.'%')
+                        ->orWhere('description', 'like', '%'.$search.'%');
                 });
             })
             ->when($selectedSource, function ($query, $selectedSource) {
@@ -209,28 +254,43 @@ class IncomeController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $totalThisMonth = Income::whereYear('income_date', now()->year)
-            ->whereMonth('income_date', now()->month)
-            ->sum('amount');
+        $targetYear = now()->year;
+        $targetMonth = now()->month;
+        $periodLabel = 'Bulan Ini';
 
-        $shopeeThisMonth = Income::where('source', 'shopee')
-            ->whereYear('income_date', now()->year)
-            ->whereMonth('income_date', now()->month)
-            ->sum('amount');
+        if ($selectedMonth && preg_match('/^(\d{4})-(\d{2})$/', $selectedMonth, $matches)) {
+            $targetYear = (int) $matches[1];
+            $targetMonth = (int) $matches[2];
+            $periodLabel = Carbon::createFromDate($targetYear, $targetMonth, 1)->locale('id')->translatedFormat('F Y');
+        }
 
-        $manualThisMonth = Income::where('source', 'manual')
-            ->whereYear('income_date', now()->year)
-            ->whereMonth('income_date', now()->month)
-            ->sum('amount');
+        $summaryBase = Income::whereYear('income_date', $targetYear)
+            ->whereMonth('income_date', $targetMonth);
+
+        $totalPeriod = (clone $summaryBase)->sum('amount');
+        $shopeePeriod = (clone $summaryBase)->where('source', 'shopee')->sum('amount');
+        $manualPeriod = (clone $summaryBase)->where('source', 'manual')->sum('amount');
+
+        // Aliases for backwards compatibility
+        $totalThisMonth = $totalPeriod;
+        $shopeeThisMonth = $shopeePeriod;
+        $manualThisMonth = $manualPeriod;
+
+        $paymentMethods = Setting::getPaymentMethods();
 
         return compact(
             'incomes',
             'search',
             'selectedSource',
             'selectedMonth',
+            'periodLabel',
+            'totalPeriod',
+            'shopeePeriod',
+            'manualPeriod',
             'totalThisMonth',
             'shopeeThisMonth',
-            'manualThisMonth'
+            'manualThisMonth',
+            'paymentMethods'
         );
     }
 
@@ -313,9 +373,9 @@ class IncomeController extends Controller
     {
         $nextId = (Income::max('id') ?? 0) + 1;
 
-        return 'INC-' .
-            now()->format('Ymd') .
-            '-' .
+        return 'INC-'.
+            now()->format('Ymd').
+            '-'.
             str_pad($nextId, 4, '0', STR_PAD_LEFT);
     }
 }

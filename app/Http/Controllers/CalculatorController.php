@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Calculation;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -11,12 +12,25 @@ class CalculatorController extends Controller
     public function index()
     {
         $calculations = Calculation::latest()->paginate(10);
+
         return view('calculator.index', compact('calculations'));
     }
 
-    public function create (){
+    public function create()
+    {
         $submissionToken = (string) Str::uuid();
-        return view('calculator.create', compact('submissionToken'));
+        $shopeeUnitPrice = (float) Setting::get('calculator_shopee_unit_price', 600);
+        $ratioLimit = (float) Setting::get('calculator_ratio_limit', 2.5);
+        $pricePerGram = (float) Setting::get('calculator_price_per_gram', 600);
+        $pricePerHour = (float) Setting::get('calculator_price_per_hour', 25000);
+
+        return view('calculator.create', compact(
+            'submissionToken',
+            'shopeeUnitPrice',
+            'ratioLimit',
+            'pricePerGram',
+            'pricePerHour'
+        ));
     }
 
     public function calculate(Request $request)
@@ -29,11 +43,12 @@ class CalculatorController extends Controller
             // 'quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        $pricePerGram = 600;
-        $pricePerHour = 25000;
-        $feePercentage = 8.25;
-        $fixedCost = 3750;
-        $ratioLimit = 2.5;
+        $pricePerGram = (float) Setting::get('calculator_price_per_gram', 600);
+        $pricePerHour = (float) Setting::get('calculator_price_per_hour', 25000);
+        $feePercentage = (float) Setting::get('calculator_fee_percentage', 8.25);
+        $fixedCost = (float) Setting::get('calculator_fixed_cost', 3750);
+        $ratioLimit = (float) Setting::get('calculator_ratio_limit', 2.5);
+        $shopeeUnitPrice = (float) Setting::get('calculator_shopee_unit_price', 600);
 
         $weight = (float) $request->weight;
         $hours = (int) $request->hours;
@@ -55,7 +70,6 @@ class CalculatorController extends Controller
         $pricePerItem = round($basePrice + $fee + $fixedCost);
         // $totalPrice = $pricePerItem * $quantity;
         $totalPrice = $pricePerItem;
-
 
         $data = [
             'weight' => $weight,
@@ -100,7 +114,11 @@ class CalculatorController extends Controller
             'fee',
             'fixedCost',
             'pricePerItem',
-            'totalPrice'
+            'totalPrice',
+            'shopeeUnitPrice',
+            'ratioLimit',
+            'pricePerGram',
+            'pricePerHour'
         ));
     }
 
@@ -108,6 +126,6 @@ class CalculatorController extends Controller
     {
         $nextId = (Calculation::max('id') ?? 0) + 1;
 
-        return 'ORD-' . now()->format('Ymd') . '-' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+        return 'ORD-'.now()->format('Ymd').'-'.str_pad($nextId, 4, '0', STR_PAD_LEFT);
     }
 }

@@ -12,7 +12,7 @@ class OrderController extends Controller
 
         $orders = Calculation::query()
             ->when($search, function ($query, $search) {
-                $query->where('reference_no', 'like', '%' . $search . '%');
+                $query->where('reference_no', 'like', '%'.$search.'%');
             })
             ->latest()
             ->paginate(5)
@@ -28,8 +28,7 @@ class OrderController extends Controller
             'fixed_at' => now(),
         ]);
 
-        return redirect()->route('orders.index')
-            ->with('success', 'Order berhasil dikonfirmasi.');
+        return back()->with('success', 'Order '.$calculation->reference_no.' berhasil dikonfirmasi.');
     }
 
     public function cancel(Calculation $calculation)
@@ -39,7 +38,6 @@ class OrderController extends Controller
             'fixed_at' => null,
         ]);
 
-        return redirect()->route('orders.index')
-            ->with('success', 'Order ditandai tidak jadi.');
+        return back()->with('success', 'Order '.$calculation->reference_no.' ditandai batal.');
     }
 }
