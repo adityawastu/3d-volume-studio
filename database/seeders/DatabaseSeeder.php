@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Admin',
                 'password' => bcrypt('password'),
-                'role' => 'admin',
+                'role' => 'super_admin',
             ]
         );
 

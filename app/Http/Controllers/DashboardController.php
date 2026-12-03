@@ -13,6 +13,9 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View|RedirectResponse
     {
+        // dd(get_debug_type($request->user()));
+
+
         if (! $request->user()->isSuperAdmin()) {
             return redirect()->route('orders.index');
         }
