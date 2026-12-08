@@ -64,10 +64,6 @@ Route::middleware('auth')->group(function () {
             ->name('finance.incomes.update');
         Route::delete('/finance/incomes/{income}', [IncomeController::class, 'destroy'])
             ->name('finance.incomes.destroy');
-        Route::post('/finance/incomes/import/preview', [IncomeController::class, 'previewImport'])
-            ->name('finance.incomes.import.preview');
-        Route::post('/finance/incomes/import/confirm', [IncomeController::class, 'confirmImport'])
-            ->name('finance.incomes.import.confirm');
 
         // Settings
         Route::redirect('/settings', '/settings/calculator')->name('settings.index');

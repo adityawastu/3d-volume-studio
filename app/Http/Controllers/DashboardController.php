@@ -15,7 +15,6 @@ class DashboardController extends Controller
     {
         // dd(get_debug_type($request->user()));
 
-
         if (! $request->user()->isSuperAdmin()) {
             return redirect()->route('orders.index');
         }
@@ -81,8 +80,8 @@ class DashboardController extends Controller
         }
 
         $incomeTotal = (float) (clone $incomeBase)->sum('amount');
-        $shopeeIncome = (float) (clone $incomeBase)->where('source', 'shopee')->sum('amount');
-        $manualIncome = (float) (clone $incomeBase)->where('source', 'manual')->sum('amount');
+        $shopeeIncome = (float) (clone $incomeBase)->where('source', Income::SOURCE_SHOPEE)->sum('amount');
+        $manualIncome = (float) (clone $incomeBase)->where('source', Income::SOURCE_LEGACY_MANUAL)->sum('amount');
         $incomeCount = (int) (clone $incomeBase)->count();
 
         // Kueri Pengeluaran
@@ -111,9 +110,9 @@ class DashboardController extends Controller
                 return (object) [
                     'id' => $item->id,
                     'type' => 'income',
-                    'title' => $item->description ?: 'Pemasukan',
-                    'subtitle' => $item->customer_name ?: ($item->source === 'shopee' ? 'Shopee Order' : 'Manual'),
-                    'category' => $item->source === 'shopee' ? 'Shopee' : 'Manual',
+                    'title' => $item->notes ?: 'Pemasukan',
+                    'subtitle' => $item->sourceLabel(),
+                    'category' => $item->sourceLabel(),
                     'amount' => (float) $item->amount,
                     'date' => $item->income_date,
                 ];

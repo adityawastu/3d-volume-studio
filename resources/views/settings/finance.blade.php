@@ -192,7 +192,7 @@
                 <h2 class="text-base font-semibold text-slate-900">Rekening & Metode Pembayaran</h2>
               </div>
               <p class="mt-1.5 text-xs text-slate-500">
-                Pilihan metode penerimaan dana untuk pencatatan pemasukan manual (bank, QRIS, tunai).
+                Daftar metode pembayaran dari pengaturan lama. Formulir pemasukan sekarang memakai sumber pesanan Shopee atau Transfer Bank.
               </p>
             </div>
             <button
@@ -263,7 +263,7 @@
       <div class="space-y-1">
         <p class="font-semibold text-blue-950">Catatan Perubahan Data:</p>
         <p class="text-blue-800 leading-relaxed">
-          Mengubah atau menghapus kategori atau metode pembayaran di sini tidak akan menghapus data transaksi pengeluaran dan pemasukan yang sudah tersimpan sebelumnya di sistem. Pilihan baru akan langsung tersedia di formulir pencatatan transaksi berikutnya.
+          Perubahan kategori berlaku pada formulir pengeluaran berikutnya. Riwayat transaksi tetap tersimpan.
         </p>
       </div>
     </div>

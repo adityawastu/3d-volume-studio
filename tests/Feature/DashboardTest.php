@@ -27,14 +27,10 @@ class DashboardTest extends TestCase
 
         // Create income this month
         Income::create([
-            'reference_no' => 'INC-001',
-            'source' => 'manual',
+            'source' => 'transfer_bank',
             'income_date' => now()->toDateString(),
-            'customer_name' => 'John Doe',
-            'description' => 'Direct Order 3D Print',
-            'gross_amount' => 150000,
+            'notes' => 'Direct Order 3D Print',
             'amount' => 150000,
-            'payment_method' => 'BCA',
         ]);
 
         // Create expense this month
@@ -53,8 +49,8 @@ class DashboardTest extends TestCase
         $response->assertSee('Dashboard Keuangan');
         $response->assertSee('Total Pemasukan');
         $response->assertSee('Total Pengeluaran');
-        $response->assertSee('Pemasukan Shopee');
-        $response->assertSee('Pemasukan Manual');
+        $response->assertViewHas('summary', fn (array $summary) => $summary['income'] === 150000.0);
+        $response->assertSee('Transfer Bank');
         $response->assertSee('Direct Order 3D Print');
         $response->assertSee('PLA Filament Roll');
         $response->assertSee('Material');
@@ -73,26 +69,18 @@ class DashboardTest extends TestCase
 
         // Income in past month (September 2026)
         Income::create([
-            'reference_no' => 'INC-SEP',
             'source' => 'manual',
             'income_date' => '2026-09-15',
-            'customer_name' => 'Past Customer',
-            'description' => 'September Order',
-            'gross_amount' => 200000,
+            'notes' => 'September Order',
             'amount' => 200000,
-            'payment_method' => 'BCA',
         ]);
 
         // Income in current month (October 2026)
         Income::create([
-            'reference_no' => 'INC-OCT',
             'source' => 'shopee',
             'income_date' => '2026-10-10',
-            'customer_name' => 'October Customer',
-            'description' => 'October Shopee Order',
-            'gross_amount' => 300000,
+            'notes' => 'October Shopee Order',
             'amount' => 300000,
-            'payment_method' => 'ShopeePay',
         ]);
 
         // Filter by September 2026
@@ -109,25 +97,17 @@ class DashboardTest extends TestCase
         $user = User::factory()->create();
 
         Income::create([
-            'reference_no' => 'INC-01',
             'source' => 'manual',
             'income_date' => '2026-05-10',
-            'customer_name' => 'May Customer',
-            'description' => 'May Order',
-            'gross_amount' => 50000,
+            'notes' => 'May Order',
             'amount' => 50000,
-            'payment_method' => 'BCA',
         ]);
 
         Income::create([
-            'reference_no' => 'INC-02',
             'source' => 'manual',
             'income_date' => '2026-06-15',
-            'customer_name' => 'June Customer',
-            'description' => 'June Order',
-            'gross_amount' => 75000,
+            'notes' => 'June Order',
             'amount' => 75000,
-            'payment_method' => 'BCA',
         ]);
 
         $response = $this->actingAs($user)->get('/?start_date=2026-05-01&end_date=2026-05-31');
@@ -142,14 +122,10 @@ class DashboardTest extends TestCase
         $user = User::factory()->create();
 
         Income::create([
-            'reference_no' => 'INC-OLD',
             'source' => 'manual',
             'income_date' => '2025-01-01',
-            'customer_name' => 'Old Customer',
-            'description' => 'Old Transaction',
-            'gross_amount' => 100000,
+            'notes' => 'Old Transaction',
             'amount' => 100000,
-            'payment_method' => 'BCA',
         ]);
 
         $response = $this->actingAs($user)->get('/?period=all');

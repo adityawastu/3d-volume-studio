@@ -98,38 +98,19 @@ class FinanceSettingTest extends TestCase
         $invalidResponse->assertSessionHasErrors(['category']);
     }
 
-    public function test_manual_income_store_accepts_custom_payment_methods_and_rejects_unlisted(): void
+    public function test_income_sources_are_independent_of_payment_method_settings(): void
     {
         $user = User::factory()->create();
 
         Setting::set('finance_payment_methods', ['BCA Bisnis', 'QRIS Studio'], 'finance', 'json');
 
-        // Valid payment method
-        $validResponse = $this->actingAs($user)->post('/finance/incomes', [
+        $response = $this->actingAs($user)->post('/finance/incomes', [
             'income_date' => now()->toDateString(),
-            'customer_name' => 'Budi',
-            'description' => 'Cetak Prototipe',
             'amount' => 150000,
-            'payment_method' => 'BCA Bisnis',
+            'source' => 'BCA Bisnis',
         ]);
 
-        $validResponse->assertRedirect('/finance/incomes');
-        $validResponse->assertSessionHas('success');
-        $this->assertDatabaseHas('incomes', [
-            'customer_name' => 'Budi',
-            'payment_method' => 'BCA Bisnis',
-            'amount' => 150000,
-        ]);
-
-        // Unlisted payment method
-        $invalidResponse = $this->actingAs($user)->post('/finance/incomes', [
-            'income_date' => now()->toDateString(),
-            'customer_name' => 'Budi',
-            'description' => 'Cetak Prototipe',
-            'amount' => 150000,
-            'payment_method' => 'Kripto',
-        ]);
-
-        $invalidResponse->assertSessionHasErrors(['payment_method']);
+        $response->assertSessionHasErrors(['source']);
+        $this->assertDatabaseCount('incomes', 0);
     }
 }
