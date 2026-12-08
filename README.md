@@ -1,190 +1,161 @@
-# Volume Studio — 3D Printing Management & Finance Dashboard
 
-Aplikasi manajemen operasional dan keuangan untuk studio layanan **3D Printing**. Dilengkapi dengan kalkulator harga otomatis (mendukung ekstraksi file slicer `.gcode` dan `.3mf` langsung di browser), manajemen pesanan, serta pencatatan keuangan (pemasukan manual, import mutasi penghasilan Shopee, dan tracking pengeluaran).
+# Volume Studio
+### 3D Printing Management & Finance Dashboard
 
----
+Volume Studio is a web-based management application designed to support the daily operations of a 3D printing studio.
 
-## 🚀 Fitur Utama
+The platform brings together essential business activities in one place, including print cost estimation, order management, income tracking, expense monitoring, and business analytics.
 
-- **Kalkulator Harga Otomatis & Slicer Parser:**
-  - Ekstraksi otomatis berat filamen, estimasi waktu cetak, dan pratinjau thumbnail 3D langsung dari file `.gcode` atau `.3mf` (menggunakan JSZip di sisi klien).
-  - Algoritma harga dinamis:
-    - Rasio waktu terhadap berat: $\text{Rasio} = \frac{\text{Total Menit}}{\text{Berat (gram)}}$
-    - **Metode Berat:** Jika rasio $< 2.5$, tarif dihitung $\text{Rp } 600\text{/gram}$.
-    - **Metode Waktu:** Jika rasio $\ge 2.5$, tarif dihitung $\text{Rp } 25.000\text{/jam}$.
-    - Biaya tambahan platform: $8.25\%$ + biaya tetap (fixed cost) $\text{Rp } 3.750$.
-  - Generate nomor referensi otomatis berformat `ORD-YYYYMMDD-XXXX`.
-  - Ekspor/unduh rincian kalkulasi menjadi gambar (via `html-to-image`).
-
-- **Manajemen Pesanan (Orders):**
-  - Pelacakan status pesanan: `Pending`, `Fixed` (dikonfirmasi), dan `Cancelled`.
-  - Pencarian cepat pesanan berdasarkan nomor referensi.
-
-- **Manajemen Keuangan (Finance):**
-  - **Pemasukan (Incomes):**
-    - Input manual transaksi pesanan non-marketplace.
-    - **Import Excel Shopee:** Membaca laporan "Penghasilan" Shopee (`.xlsx`/`.xls`), deteksi duplikasi pesanan otomatis via cache token, dan konfirmasi impor data mutasi bersih/bruto.
-    - Metrik bulanan: Total pemasukan, pemasukan dari Shopee, dan pemasukan manual.
-  - **Pengeluaran (Expenses):**
-    - Kategori pengeluaran: Material, Packaging, Marketing, Refund, Peralatan, Finishing, Operasional, Lainnya.
-    - Filter berdasarkan kategori, rentang bulan, dan pencarian teks.
-    - Ringkasan otomatis total pengeluaran per bulan.
-
-- **Dashboard Analitik:**
-  - Ringkasan total pesanan terkonfirmasi, total pendapatan (*revenue*), serta antrean cetak.
-  - Daftar 5 pesanan terbaru yang telah difiksasi.
-
-- **Manajemen Pengguna & Autentikasi:**
-  - Login berbasis sesi dan peran pengguna (`admin` dan user umum).
+Built to simplify operational workflows and provide better visibility into studio performance.
 
 ---
 
-## 🛠️ Tech Stack
+## Features
 
-- **Backend Framework:** Laravel 13 (PHP 8.3)
-- **Database:** SQLite (default) / MySQL / PostgreSQL
-- **Frontend & Styling:** Blade Templates, Tailwind CSS v4, Vite 8
-- **Client-Side Libraries:**
-  - `jszip`: Parsing dan pembacaan arsip file slicer 3D `.gcode` & `.3mf`.
-  - `html-to-image`: Snapshot elemen DOM menjadi format gambar.
-- **Excel Processor:** `phpoffice/phpspreadsheet` untuk memproses file mutasi pesanan.
-- **Code Quality & Formatting:** Laravel Pint (PHP) & Prettier (Blade & JS).
+### Print Cost Calculator
+- Estimate 3D printing costs based on printing requirements.
+- Import supported slicer files, including `.gcode` and `.3mf`.
+- Automatically retrieve printing information such as filament usage and estimated printing time.
+- Preview available 3D model thumbnails.
+- Generate downloadable calculation summaries.
+- Automatically generate unique order references.
 
----
+### Order Management
+- Manage and monitor customer orders.
+- Track order confirmation and cancellation statuses.
+- Search orders using their reference numbers.
+- Maintain an organized order history.
 
-## 📋 Prasyarat
+### Financial Management
 
-Pastikan lingkungan lokal Anda memenuhi persyaratan berikut:
-- **PHP** $\ge 8.3$ dengan ekstensi: `pdo`, `mbstring`, `openssl`, `zip`, `gd`/`imagick`, `fileinfo`.
-- **Composer** $\ge 2.x$
-- **Node.js** $\ge 18.x$ & **npm**
+**Income Tracking**
+- Record transactions manually.
+- Import Shopee income reports.
+- Organize marketplace and non-marketplace transactions.
+- Monitor monthly income performance.
 
----
+**Expense Tracking**
+- Record and categorize operational expenses.
+- Organize expenses by category and reporting period.
+- Search and filter financial records.
+- Monitor monthly expenditure summaries.
 
-## ⚙️ Panduan Instalasi
+### Business Analytics Dashboard
+- View an overview of studio operations.
+- Monitor confirmed orders and revenue.
+- Track the printing queue.
+- Review recently processed orders.
 
-1. **Clone repositori:**
-   ```bash
-   git clone https://github.com/username/volume-studio.git
-   cd volume-studio
-   ```
-
-2. **Instal dependensi PHP & Node.js:**
-   ```bash
-   composer install
-   npm install
-   ```
-
-3. **Konfigurasi Lingkungan (`.env`):**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-4. **Siapkan Database & Jalankan Migrasi + Seeder:**
-   ```bash
-   touch database/database.sqlite
-   php artisan migrate --seed
-   ```
-
-5. **Build Aset Frontend:**
-   ```bash
-   npm run build
-   ```
+### User Authentication
+- Session-based authentication.
+- Role-based access management.
+- Dedicated access for administrative and general users.
 
 ---
 
-## 🧑‍💻 Menjalankan Server Pengembangan
+## Technology Stack
 
-Jalankan perintah berikut untuk memulai server lokal:
+| Category | Technology |
+|---|---|
+| Backend | Laravel 13 |
+| Programming Language | PHP 8.3+ |
+| Database | SQLite, MySQL, PostgreSQL |
+| Frontend | Blade Templates |
+| CSS Framework | Tailwind CSS v4 |
+| Build Tool | Vite |
+| JavaScript | JavaScript, JSZip |
+| Financial Data Processing | PhpSpreadsheet |
+| Code Quality | Laravel Pint, Prettier |
+
+---
+
+## Requirements
+
+Before installing the application, make sure your development environment includes:
+
+- PHP 8.3 or higher
+- Composer 2.x
+- Node.js 18 or higher
+- npm
+- A supported database system
+
+---
+
+## Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/username/volume-studio.git
+
+cd volume-studio
+```
+
+### 2. Install Dependencies
+
+```bash
+composer install
+npm install
+```
+
+### 3. Configure Environment
+
+```bash
+cp .env.example .env
+
+php artisan key:generate
+```
+
+Configure your database connection in the `.env` file.
+
+### 4. Run Database Migrations
+
+```bash
+php artisan migrate
+```
+
+### 5. Build Frontend Assets
+
+```bash
+npm run build
+```
+
+---
+
+## Development
+
+Start the local development environment:
 
 ```bash
 composer run dev
 ```
-*Perintah ini akan menjalankan server PHP artisan dan Vite bundler secara bersamaan.*
 
-Atau jalankan secara terpisah di dua terminal:
+Alternatively, run the backend and frontend development servers separately:
+
 ```bash
-# Terminal 1: Backend
 php artisan serve
+```
 
-# Terminal 2: Vite Dev Server
+```bash
 npm run dev
 ```
 
-Buka peramban di `http://127.0.0.1:8000`.
+The application will be available at:
+
+`http://127.0.0.1:8000`
 
 ---
 
-## 🔑 Akun Default (Seeder)
+## Testing
 
-Setelah menjalankan `php artisan migrate --seed`, akun bawaan berikut siap digunakan:
+Run the application test suite:
 
-| Email | Password | Role |
-|---|---|---|
-| `admin@volumestudio.com` | `password` | `admin` |
-| `test@example.com` | `password` | User |
-
----
-
-## 📁 Struktur Direktori Proyek
-
-```text
-app/
-├── Http/Controllers/
-│   ├── AuthController.php          # Otentikasi & login/logout
-│   ├── CalculatorController.php    # Formulasi harga & parsing kalkulasi
-│   ├── DashboardController.php     # Ringkasan analitik & metrik
-│   ├── ExpenseController.php       # Manajemen data pengeluaran
-│   ├── IncomeController.php        # Pemasukan & parser Excel Shopee
-│   └── OrderController.php         # Manajemen status order pesanan
-└── Models/
-    ├── Calculation.php             # Data kalkulasi & order
-    ├── Expense.php                 # Data pengeluaran
-    ├── Income.php                  # Data pemasukan (Shopee & Manual)
-    └── User.php                    # Data user dan role admin
-
-resources/
-├── css/app.css                     # Tailwind CSS v4 setup
-├── js/app.js                       # Entry point (JSZip & html-to-image)
-└── views/
-    ├── auth/                       # Halaman login
-    ├── calculator/                 # Form kalkulator cetak & riwayat
-    ├── dashboard/                  # Tampilan ringkasan dashboard
-    ├── finance/                    # View Pemasukan & Pengeluaran
-    ├── layouts/                    # Layout dashboard dan auth
-    └── orders/                     # Manajemen list order
-
-routes/
-└── web.php                         # Daftar rute aplikasi
+```bash
+php artisan test
 ```
 
 ---
 
-## 🧪 Pengujian & Kode Standar
+## License
 
-- **Menjalankan Unit/Feature Tests:**
-  ```bash
-  php artisan test
-  ```
-
-- **Format Kode PHP (Laravel Pint):**
-  ```bash
-  npm run format:php
-  ```
-
-- **Format Template & Aset (Prettier):**
-  ```bash
-  npm run format
-  ```
-
-- **Cek & Perbaiki Seluruh Kode:**
-  ```bash
-  npm run fix
-  ```
-
----
-
-## 📄 Lisensi
-
-Proyek ini dilisensikan di bawah lisensi [MIT](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
