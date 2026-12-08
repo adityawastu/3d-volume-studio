@@ -1,161 +1,86 @@
 
 # Volume Studio
-### 3D Printing Management & Finance Dashboard
+### Dashboard Manajemen dan Keuangan 3D Printing
 
-Volume Studio is a web-based management application designed to support the daily operations of a 3D printing studio.
+Volume Studio adalah aplikasi berbasis web yang dirancang untuk mendukung pengelolaan operasional dan keuangan studio layanan 3D Printing.
 
-The platform brings together essential business activities in one place, including print cost estimation, order management, income tracking, expense monitoring, and business analytics.
+Aplikasi ini mengintegrasikan berbagai aktivitas bisnis dalam satu platform, mulai dari estimasi biaya cetak, manajemen pesanan, pencatatan pemasukan, pemantauan pengeluaran, hingga analisis kinerja bisnis.
 
-Built to simplify operational workflows and provide better visibility into studio performance.
-
----
-
-## Features
-
-### Print Cost Calculator
-- Estimate 3D printing costs based on printing requirements.
-- Import supported slicer files, including `.gcode` and `.3mf`.
-- Automatically retrieve printing information such as filament usage and estimated printing time.
-- Preview available 3D model thumbnails.
-- Generate downloadable calculation summaries.
-- Automatically generate unique order references.
-
-### Order Management
-- Manage and monitor customer orders.
-- Track order confirmation and cancellation statuses.
-- Search orders using their reference numbers.
-- Maintain an organized order history.
-
-### Financial Management
-
-**Income Tracking**
-- Record transactions manually.
-- Import Shopee income reports.
-- Organize marketplace and non-marketplace transactions.
-- Monitor monthly income performance.
-
-**Expense Tracking**
-- Record and categorize operational expenses.
-- Organize expenses by category and reporting period.
-- Search and filter financial records.
-- Monitor monthly expenditure summaries.
-
-### Business Analytics Dashboard
-- View an overview of studio operations.
-- Monitor confirmed orders and revenue.
-- Track the printing queue.
-- Review recently processed orders.
-
-### User Authentication
-- Session-based authentication.
-- Role-based access management.
-- Dedicated access for administrative and general users.
+Volume Studio dikembangkan untuk menyederhanakan proses operasional dan membantu pemilik studio dalam memantau aktivitas bisnis secara lebih terorganisir.
 
 ---
 
-## Technology Stack
+## Fitur Utama
 
-| Category | Technology |
+### Kalkulator Biaya Cetak
+- Menghitung estimasi biaya layanan 3D Printing berdasarkan kebutuhan pencetakan.
+- Mendukung impor file slicer, termasuk format `.gcode` dan `.3mf`.
+- Mengekstrak informasi pencetakan seperti penggunaan filamen dan estimasi waktu cetak secara otomatis.
+- Menampilkan pratinjau model 3D apabila tersedia.
+- Menghasilkan ringkasan perhitungan yang dapat diunduh.
+- Membuat nomor referensi pesanan secara otomatis.
+
+### Manajemen Pesanan
+- Mengelola dan memantau pesanan pelanggan.
+- Memantau status konfirmasi dan pembatalan pesanan.
+- Melakukan pencarian pesanan berdasarkan nomor referensi.
+- Menyimpan riwayat pesanan secara terorganisir.
+
+### Manajemen Keuangan
+
+**Pencatatan Pemasukan**
+- Mencatat transaksi secara manual.
+- Mengimpor laporan penghasilan dari Shopee.
+- Mengelola transaksi marketplace maupun non-marketplace.
+- Memantau perkembangan pemasukan bulanan.
+
+**Pencatatan Pengeluaran**
+- Mencatat dan mengelompokkan pengeluaran berdasarkan kategori.
+- Mengelola pengeluaran berdasarkan periode pelaporan.
+- Melakukan pencarian dan penyaringan data transaksi.
+- Menampilkan ringkasan pengeluaran bulanan secara otomatis.
+
+### Dashboard Analitik
+- Menampilkan ringkasan aktivitas operasional studio.
+- Memantau jumlah pesanan terkonfirmasi dan total pendapatan.
+- Memantau antrean pencetakan.
+- Menampilkan daftar pesanan terbaru.
+
+### Autentikasi Pengguna
+- Sistem autentikasi berbasis sesi.
+- Pengelolaan akses berdasarkan peran pengguna.
+- Hak akses khusus untuk administrator dan pengguna umum.
+
+---
+
+## Teknologi yang Digunakan
+
+| Kategori | Teknologi |
 |---|---|
 | Backend | Laravel 13 |
-| Programming Language | PHP 8.3+ |
+| Bahasa Pemrograman | PHP 8.3+ |
 | Database | SQLite, MySQL, PostgreSQL |
 | Frontend | Blade Templates |
 | CSS Framework | Tailwind CSS v4 |
 | Build Tool | Vite |
 | JavaScript | JavaScript, JSZip |
-| Financial Data Processing | PhpSpreadsheet |
+| Pengolahan Data Excel | PhpSpreadsheet |
 | Code Quality | Laravel Pint, Prettier |
 
 ---
 
-## Requirements
+## Persyaratan Sistem
 
-Before installing the application, make sure your development environment includes:
+Sebelum melakukan instalasi, pastikan lingkungan pengembangan telah memenuhi persyaratan berikut:
 
-- PHP 8.3 or higher
-- Composer 2.x
-- Node.js 18 or higher
-- npm
-- A supported database system
-
----
-
-## Installation
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/username/volume-studio.git
-
-cd volume-studio
-```
-
-### 2. Install Dependencies
-
-```bash
-composer install
-npm install
-```
-
-### 3. Configure Environment
-
-```bash
-cp .env.example .env
-
-php artisan key:generate
-```
-
-Configure your database connection in the `.env` file.
-
-### 4. Run Database Migrations
-
-```bash
-php artisan migrate
-```
-
-### 5. Build Frontend Assets
-
-```bash
-npm run build
-```
+- PHP versi 8.3 atau lebih baru.
+- Composer versi 2.x.
+- Node.js versi 18 atau lebih baru.
+- npm.
+- Sistem database yang didukung.
 
 ---
 
-## Development
+## Lisensi
 
-Start the local development environment:
-
-```bash
-composer run dev
-```
-
-Alternatively, run the backend and frontend development servers separately:
-
-```bash
-php artisan serve
-```
-
-```bash
-npm run dev
-```
-
-The application will be available at:
-
-`http://127.0.0.1:8000`
-
----
-
-## Testing
-
-Run the application test suite:
-
-```bash
-php artisan test
-```
-
----
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+Proyek ini menggunakan [MIT License](LICENSE).
