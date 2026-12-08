@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Income;
+use App\TablePagination;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -42,7 +43,7 @@ class IncomeController extends Controller
                 ->where('income_date', '<', $nextPeriodStart))
             ->latest('income_date')
             ->latest('id')
-            ->paginate(15)
+            ->paginate(TablePagination::PER_PAGE)
             ->appends($request->only('q', 'source', 'month'));
 
         $importedIncomeIds = $this->legacyImports()

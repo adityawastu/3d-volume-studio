@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Calculation;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -80,7 +81,10 @@ class SettingCalculatorTest extends TestCase
             'minutes' => 50,
         ]);
 
-        $response->assertStatus(200);
+        $calculation = Calculation::where('submission_token', $token)->firstOrFail();
+        $response->assertRedirect("/calculator/{$calculation->id}");
+
+        $response = $this->get("/calculator/{$calculation->id}")->assertOk();
         $response->assertViewHas('basePrice', 50000.0);
         $response->assertViewHas('fee', 5000.0);
         $response->assertViewHas('fixedCost', 5000.0);

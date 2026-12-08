@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\FinanceTransactions;
 use App\Models\Expense;
 use App\Models\Income;
 use Carbon\Carbon;
@@ -100,44 +101,9 @@ class DashboardController extends Controller
             ->orderByDesc('total')
             ->get();
 
-        // Transaksi Keuangan Terbaru dalam Periode
-        $latestIncomes = (clone $incomeBase)
-            ->latest('income_date')
-            ->latest('id')
-            ->take(5)
-            ->get()
-            ->map(function ($item) {
-                return (object) [
-                    'id' => $item->id,
-                    'type' => 'income',
-                    'title' => $item->notes ?: 'Pemasukan',
-                    'subtitle' => $item->sourceLabel(),
-                    'category' => $item->sourceLabel(),
-                    'amount' => (float) $item->amount,
-                    'date' => $item->income_date,
-                ];
-            });
-
-        $latestExpenses = (clone $expenseBase)
-            ->latest('expense_date')
-            ->latest('id')
-            ->take(5)
-            ->get()
-            ->map(function ($item) {
-                return (object) [
-                    'id' => $item->id,
-                    'type' => 'expense',
-                    'title' => $item->name,
-                    'subtitle' => $item->notes ?: $item->category,
-                    'category' => $item->category,
-                    'amount' => (float) $item->total_amount,
-                    'date' => $item->expense_date,
-                ];
-            });
-
-        $recentTransactions = $latestIncomes->concat($latestExpenses)
-            ->sortByDesc('date')
-            ->take(7);
+        $recentTransactions = FinanceTransactions::paginate($queryStartDate, $queryEndDate)
+            ->appends($request->only('period', 'month', 'start_date', 'end_date'))
+            ->fragment('dashboard-transactions');
 
         // Data Grafik Tren Masing-Masing Pemasukan & Pengeluaran
         $chart6Months = [];
@@ -207,6 +173,10 @@ class DashboardController extends Controller
             'total_expense_12m' => array_sum($expense12m),
         ];
 
+        $allTimeBalance = $period === 'all'
+            ? round($incomeTotal - $expenseTotal, 2)
+            : FinanceTransactions::allTimeBalance();
+
         $summary = [
             'income' => $incomeTotal,
             'income_shopee' => $shopeeIncome,
@@ -214,6 +184,7 @@ class DashboardController extends Controller
             'income_count' => $incomeCount,
             'expense' => $expenseTotal,
             'expense_count' => $expenseCount,
+            'balance' => $allTimeBalance,
             'period' => $period,
             'period_label' => $periodLabel,
             'selected_month' => $selectedMonth,

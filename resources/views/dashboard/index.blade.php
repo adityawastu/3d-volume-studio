@@ -4,7 +4,7 @@
 @section ('page-title', 'Dashboard')
 
 @section ('content')
-  <div class="space-y-6">
+  <div class="space-y-5 sm:space-y-6">
     {{-- HEADER & QUICK ACTIONS --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -14,10 +14,10 @@
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
         <a
           href="{{ route('calculator.create') }}"
-          class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          class="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:min-h-0 sm:justify-start"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -27,7 +27,7 @@
 
         <a
           href="{{ route('finance.incomes.index') }}"
-          class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-2 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 sm:min-h-0 sm:px-3.5"
         >
           <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
@@ -37,7 +37,7 @@
 
         <a
           href="{{ route('finance.expenses.index') }}"
-          class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-2 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 sm:min-h-0 sm:px-3.5"
         >
           <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
@@ -51,7 +51,7 @@
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         {{-- PRESET TOMBOL CEPAT --}}
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="grid grid-cols-2 gap-1.5 max-sm:*:flex max-sm:*:min-h-11 max-sm:*:items-center max-sm:*:justify-center sm:flex sm:flex-wrap sm:items-center">
           <a
             href="{{ route('dashboard', ['period' => 'this_month']) }}"
             class="rounded-xl px-3.5 py-2 text-xs font-medium transition {{ $summary['period'] === 'this_month' ? 'bg-slate-900 text-white font-semibold' : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100' }}"
@@ -82,62 +82,75 @@
         </div>
 
         {{-- FORM PILIH BULAN / RENTANG TANGGAL --}}
-        <div class="flex flex-wrap items-center gap-3">
-          {{-- PILIH BULAN TERTENTU --}}
-          <form action="{{ route('dashboard') }}" method="GET" class="flex items-center gap-2">
-            <input
-              type="month"
-              name="month"
-              value="{{ $summary['selected_month'] }}"
-              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
+        <details id="dashboard-date-filters" class="group min-w-0" @if (in_array($summary['period'], ['month', 'custom'], true)) open @endif>
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-700 [&::-webkit-details-marker]:hidden sm:group-open:hidden">
+            Bulan &amp; rentang tanggal
+            <svg aria-hidden="true" class="size-4 shrink-0 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div class="mt-3 grid min-w-0 gap-3 sm:mt-0 sm:flex sm:flex-wrap sm:items-center">
+            {{-- PILIH BULAN TERTENTU --}}
+            <form action="{{ route('dashboard') }}" method="GET" class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:items-center">
+              <input
+                type="month"
+                name="month"
+                aria-label="Bulan laporan"
+                value="{{ $summary['selected_month'] }}"
+                class="min-h-11 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:min-h-0 sm:px-3"
+              />
 
-            <button
-              type="submit"
-              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              Pilih Bulan
-            </button>
-          </form>
+              <button
+                type="submit"
+                class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                Pilih Bulan
+              </button>
+            </form>
 
-          <span class="hidden text-xs text-slate-300 sm:inline">|</span>
+            <span class="hidden text-xs text-slate-300 sm:inline">|</span>
 
-          {{-- RENTANG TANGGAL SPESIFIK --}}
-          <form action="{{ route('dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2">
-            <input
-              type="date"
-              name="start_date"
-              value="{{ $summary['start_date'] }}"
-              placeholder="Mulai"
-              required
-              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
+            {{-- RENTANG TANGGAL SPESIFIK --}}
+            <form action="{{ route('dashboard') }}" method="GET" class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <label for="dashboard-start-date" class="row-start-1 text-xs font-medium text-slate-600 sm:sr-only">Dari tanggal</label>
+              <input
+                id="dashboard-start-date"
+                type="date"
+                name="start_date"
+                value="{{ $summary['start_date'] }}"
+                placeholder="Mulai"
+                required
+                class="col-start-1 row-start-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:min-h-0 sm:w-auto sm:px-3"
+              />
 
-            <span class="text-xs text-slate-400">s/d</span>
+              <span class="hidden text-xs text-slate-400 sm:inline">s/d</span>
 
-            <input
-              type="date"
-              name="end_date"
-              value="{{ $summary['end_date'] }}"
-              placeholder="Sampai"
-              required
-              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
+              <label for="dashboard-end-date" class="col-start-2 row-start-1 text-xs font-medium text-slate-600 sm:sr-only">Hingga tanggal</label>
+              <input
+                id="dashboard-end-date"
+                type="date"
+                name="end_date"
+                value="{{ $summary['end_date'] }}"
+                placeholder="Sampai"
+                required
+                class="col-start-2 row-start-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:min-h-0 sm:w-auto sm:px-3"
+              />
 
-            <button
-              type="submit"
-              class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900"
-            >
-              Filter Tanggal
-            </button>
-          </form>
+              <button
+                type="submit"
+                class="col-span-2 min-h-11 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-900 sm:min-h-0"
+              >
+                Filter Tanggal
+              </button>
+            </form>
 
-          @if (request()->hasAny(['month', 'period', 'start_date', 'end_date']) && request('period') !== 'this_month')
-            <a href="{{ route('dashboard') }}" class="text-xs font-medium text-rose-600 transition hover:text-rose-800">
-              Reset
-            </a>
-          @endif
-        </div>
+            @if (request()->hasAny(['month', 'period', 'start_date', 'end_date']) && request('period') !== 'this_month')
+              <a href="{{ route('dashboard') }}" class="text-xs font-medium text-rose-600 transition hover:text-rose-800">
+                Reset
+              </a>
+            @endif
+          </div>
+        </details>
       </div>
     </div>
 
@@ -151,39 +164,41 @@
       </div>
     @endif
 
-    {{-- 4 KARTU KPI FINANSIAL --}}
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-2">
+    {{-- RINGKASAN KEUANGAN --}}
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
       {{-- TOTAL PEMASUKAN --}}
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="flex items-center justify-between">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+        <div class="flex items-start justify-between gap-1.5 sm:items-center">
           <p class="text-xs font-medium tracking-wider text-slate-500 uppercase">Total Pemasukan</p>
-          <div class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
+          <div class="shrink-0 rounded-lg bg-emerald-50 p-1.5 sm:p-2 text-emerald-600">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
         </div>
-        <p class="mt-3 text-2xl font-bold text-slate-900">Rp{{ number_format($summary['income'], 0, ',', '.') }}</p>
+        <p class="mt-3 text-xl font-bold wrap-anywhere text-slate-900 sm:text-2xl">Rp{{ number_format($summary['income'], 0, ',', '.') }}</p>
         <p class="mt-1 text-xs text-slate-400">{{ $summary['income_count'] }} Transaksi masuk pada periode ini</p>
       </div>
 
       {{-- TOTAL PENGELUARAN --}}
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="flex items-center justify-between">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+        <div class="flex items-start justify-between gap-1.5 sm:items-center">
           <p class="text-xs font-medium tracking-wider text-slate-500 uppercase">Total Pengeluaran</p>
-          <div class="rounded-lg bg-rose-50 p-2 text-rose-600">
+          <div class="shrink-0 rounded-lg bg-rose-50 p-1.5 sm:p-2 text-rose-600">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
           </div>
         </div>
-        <p class="mt-3 text-2xl font-bold text-slate-900">Rp{{ number_format($summary['expense'], 0, ',', '.') }}</p>
+        <p class="mt-3 text-xl font-bold wrap-anywhere text-slate-900 sm:text-2xl">Rp{{ number_format($summary['expense'], 0, ',', '.') }}</p>
         <p class="mt-1 text-xs text-slate-400">{{ $summary['expense_count'] }} Transaksi pengeluaran tercatat</p>
       </div>
 
+      @include('finance.balance-card', ['balance' => $summary['balance'], 'layoutClass' => 'col-span-2 md:col-span-1'])
+
       {{-- PEMASUKAN SHOPEE --}}
-      {{-- <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="flex items-center justify-between">
+      {{-- <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+        <div class="flex items-start justify-between gap-1.5 sm:items-center">
           <p class="text-xs font-medium tracking-wider text-slate-500 uppercase">Pemasukan Shopee</p>
           <div class="rounded-lg bg-amber-50 p-2 text-amber-600">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -191,7 +206,7 @@
             </svg>
           </div>
         </div>
-        <p class="mt-3 text-2xl font-bold text-slate-900">
+        <p class="mt-3 text-xl font-bold wrap-anywhere text-slate-900 sm:text-2xl">
           Rp{{ number_format($summary['income_shopee'], 0, ',', '.') }}
         </p>
         <p class="mt-1 text-xs text-slate-400">
@@ -209,16 +224,16 @@
       </div> --}}
 
       {{-- PEMASUKAN MANUAL --}}
-      {{-- <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="flex items-center justify-between">
+      {{-- <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+        <div class="flex items-start justify-between gap-1.5 sm:items-center">
           <p class="text-xs font-medium tracking-wider text-slate-500 uppercase">Pemasukan Manual</p>
-          <div class="rounded-lg bg-indigo-50 p-2 text-indigo-600">
+          <div class="shrink-0 rounded-lg bg-indigo-50 p-1.5 sm:p-2 text-indigo-600">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
           </div>
         </div>
-        <p class="mt-3 text-2xl font-bold text-slate-900">
+        <p class="mt-3 text-xl font-bold wrap-anywhere text-slate-900 sm:text-2xl">
           Rp{{ number_format($summary['income_manual'], 0, ',', '.') }}
         </p>
         <p class="mt-1 text-xs text-slate-400">
@@ -237,9 +252,9 @@
     </div>
 
     {{-- GRAFIK MASING-MASING PEMASUKAN DAN PENGELUARAN TIAP BULAN (PILL CAPSULE DESIGN) --}}
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
       {{-- KARTU GRAFIK PEMASUKAN --}}
-      <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+      <div class="min-w-0 rounded-3xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {{-- ICON & TITLE --}}
           <div class="flex items-center gap-3">
@@ -286,13 +301,13 @@
         </div>
 
         {{-- CANVAS GRAFIK --}}
-        <div class="mt-6 h-60 w-full">
-          <canvas id="incomeChart"></canvas>
+        <div class="relative mt-4 h-52 w-full sm:mt-6 sm:h-60">
+          <canvas id="incomeChart" class="max-w-full"></canvas>
         </div>
       </div>
 
       {{-- KARTU GRAFIK PENGELUARAN --}}
-      <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+      <div class="min-w-0 rounded-3xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {{-- ICON & TITLE --}}
           <div class="flex items-center gap-3">
@@ -339,8 +354,8 @@
         </div>
 
         {{-- CANVAS GRAFIK --}}
-        <div class="mt-6 h-60 w-full">
-          <canvas id="expenseChart"></canvas>
+        <div class="relative mt-4 h-52 w-full sm:mt-6 sm:h-60">
+          <canvas id="expenseChart" class="max-w-full"></canvas>
         </div>
       </div>
     </div>
@@ -349,7 +364,7 @@
     <div class="grid gap-6 lg:grid-cols-1">
       {{-- BREAKDOWN PENGELUARAN (2 Kolom) --}}
       <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div class="flex flex-col items-start gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 class="text-base font-semibold text-slate-900">Komposisi Pengeluaran</h2>
             <p class="mt-0.5 text-xs text-slate-500">Distribusi alokasi biaya pada periode {{ $summary['period_label'] }}.</p>
@@ -370,9 +385,9 @@
                   $percentage = $summary['expense'] > 0 ? round(($item->total / $summary['expense']) * 100, 1) : 0;
                 @endphp
                 <div>
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-medium text-slate-700">{{ $item->category }}</span>
-                    <span class="font-semibold text-slate-900">
+                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                    <span class="font-medium wrap-anywhere text-slate-700">{{ $item->category }}</span>
+                    <span class="font-semibold wrap-anywhere text-slate-900">
                       Rp{{ number_format($item->total, 0, ',', '.') }}
                       <span class="font-normal text-slate-400">({{ $percentage }}%)</span>
                     </span>
@@ -400,8 +415,8 @@
     </div>
 
     {{-- MUTASI KEUANGAN TERBARU --}}
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+    <div id="dashboard-transactions" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm [scroll-margin-top:calc(4.5rem+env(safe-area-inset-top))] lg:scroll-mt-4">
+      <div class="flex flex-col items-start gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <h2 class="text-base font-semibold text-slate-900">Transaksi Keuangan Terbaru</h2>
           <p class="text-xs text-slate-500">Mutasi kas masuk dan keluar yang tercatat pada periode ini.</p>
@@ -424,82 +439,14 @@
         </div>
       </div>
 
-      @if ($recentTransactions->count() > 0)
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 uppercase">
-              <tr>
-                <th class="px-6 py-3.5">Tipe</th>
-                <th class="px-6 py-3.5">Deskripsi / Entitas</th>
-                <th class="px-6 py-3.5">Kategori / Sumber</th>
-                <th class="px-6 py-3.5">Tanggal</th>
-                <th class="px-6 py-3.5 text-right">Nominal</th>
-              </tr>
-            </thead>
+      @include('finance.transaction-table', [
+        'transactions' => $recentTransactions,
+        'emptyMessage' => 'Tidak ada mutasi kas yang tercatat pada rentang periode ini.',
+      ])
 
-            <tbody class="divide-y divide-slate-100">
-              @foreach ($recentTransactions as $item)
-                <tr class="transition hover:bg-slate-50/60">
-                  <td class="px-6 py-4 text-xs">
-                    @if ($item->type === 'income')
-                      <span
-                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/20 ring-inset"
-                      >
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-                        Masuk
-                      </span>
-                    @else
-                      <span
-                        class="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-rose-600/20 ring-inset"
-                      >
-                        <span class="h-1.5 w-1.5 rounded-full bg-rose-600"></span>
-                        Keluar
-                      </span>
-                    @endif
-                  </td>
-
-                  <td class="px-6 py-4 text-xs">
-                    <p class="font-semibold text-slate-900">{{ $item->title }}</p>
-                    @if ($item->subtitle)
-                      <p class="mt-0.5 text-[11px] text-slate-400">{{ $item->subtitle }}</p>
-                    @endif
-                  </td>
-
-                  <td class="px-6 py-4 text-xs text-slate-600">
-                    <span
-                      class="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
-                    >
-                      {{ $item->category }}
-                    </span>
-                  </td>
-
-                  <td class="px-6 py-4 text-xs text-slate-500">
-                    {{
-                      \Carbon\Carbon::parse($item->date)->translatedFormat(
-                        'd M Y',
-                      )
-                    }}
-                  </td>
-
-                  <td
-                    class="px-6 py-4 text-right text-xs font-semibold {{ $item->type === 'income' ? 'text-emerald-600' : 'text-slate-900' }}"
-                  >
-                    {{ $item->type === 'income' ? '+' : '-' }}Rp{{ number_format($item->amount, 0, ',', '.') }}
-                  </td>
-                </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-      @else
-        <div class="flex min-h-48 flex-col items-center justify-center p-8 text-center">
-          <div class="rounded-full bg-slate-100 p-3 text-slate-400">
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <p class="mt-3 text-sm font-semibold text-slate-700">Belum Ada Transaksi Keuangan</p>
-          <p class="mt-1 text-xs text-slate-400">Tidak ada mutasi kas yang tercatat pada rentang periode ini.</p>
+      @if ($recentTransactions->hasPages())
+        <div class="border-t border-slate-200 px-4 py-4 sm:px-6">
+          {{ $recentTransactions->links('pagination.custom') }}
         </div>
       @endif
     </div>

@@ -2,9 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <title>@yield ('title', '3D Printing Dashboard')</title>
+
+  @include('layouts.favicon')
 
   <script>
     (function () {
@@ -19,24 +21,26 @@
   @vite (['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-slate-100 text-slate-900">
-  <div class="min-h-screen lg:flex">
+<body class="responsive-dashboard bg-slate-100 text-slate-900">
+  <div class="app-layout min-h-dvh motion-safe:transition-[grid-template-columns] motion-safe:duration-250 lg:grid">
     <aside
       id="app-sidebar"
-      class="relative z-30 w-full border-r border-slate-300 bg-slate-200 text-slate-800 transition-all duration-300 ease-in-out lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:h-screen lg:w-64 lg:flex-col"
+      class="hidden h-dvh min-w-0 flex-col self-start overflow-x-hidden border-r border-slate-300 bg-slate-200 text-slate-800 lg:sticky lg:top-0 lg:flex"
     >
       <!-- Sidebar Header with Single Toggle Button -->
       <div
         class="sidebar-header flex shrink-0 items-center justify-between border-b border-slate-300 px-4 py-3.5 transition-all"
       >
         <a href="{{ auth()->user()->isSuperAdmin() ? route('dashboard') : route('orders.index') }}" class="group/brand flex min-w-0 items-center gap-2.5 overflow-hidden">
-          <div
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 transition group-hover/brand:bg-indigo-500"
-          >
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-          </div>
+          @if ($studioLogoUrl)
+            <img src="{{ $studioLogoUrl }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-xl bg-white object-contain" />
+          @else
+            <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 transition group-hover/brand:bg-indigo-500">
+              <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+          @endif
           <div class="sidebar-text min-w-0">
             <h1 class="truncate text-base font-semibold tracking-tight text-slate-900">3D Printing</h1>
             <p class="truncate text-xs text-slate-500">Management Studio</p>
@@ -46,9 +50,12 @@
         <!-- The ONLY Toggle Button -->
         <button
           type="button"
-          class="sidebar-toggle-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-300 hover:text-slate-900 focus:outline-none"
+          id="sidebar-toggle"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-300 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
           title="Ciutkan Sidebar"
           aria-label="Ciutkan Sidebar"
+          aria-controls="app-sidebar"
+          aria-expanded="true"
         >
           <!-- Collapse Icon (<<) -->
           <svg class="sidebar-icon-expanded h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -61,7 +68,7 @@
         </button>
       </div>
 
-      <nav class="flex-1 space-y-1 overflow-y-auto overflow-x-hidden p-2.5">
+      <nav id="app-navigation" aria-label="Navigasi utama" class="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden overscroll-contain p-2.5">
         @if (auth()->user()->isSuperAdmin())
         <!-- Dashboard -->
         <a
@@ -122,6 +129,17 @@
 
           <div class="sidebar-sub-items mt-1 space-y-1 pl-4">
             <a
+              href="{{ route('finance.balance.index') }}"
+              @if (request()->routeIs('finance.balance.index')) aria-current="page" @endif
+              class="sidebar-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('finance.balance.index') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-300/80 hover:text-slate-900' }}"
+            >
+              <svg aria-hidden="true" class="h-5 w-5 shrink-0 {{ request()->routeIs('finance.balance.index') ? 'text-white' : 'text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+              </svg>
+              <span class="sidebar-text truncate">Saldo</span>
+            </a>
+
+            <a
               href="{{ route('finance.incomes.index') }}"
               class="sidebar-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('finance.incomes.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-300/80 hover:text-slate-900' }}"
             >
@@ -143,10 +161,10 @@
           </div>
         </details>
 
-        <div class="sidebar-text my-2 border-t border-slate-300"></div>
+        <div class="sidebar-text my-2 hidden border-t border-slate-300 lg:block"></div>
 
         <!-- Customers (Soon) -->
-        <div class="sidebar-nav-item flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-400 opacity-60">
+        <div class="sidebar-nav-item hidden cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-400 opacity-60 lg:flex">
           <div class="flex min-w-0 items-center gap-3 overflow-hidden">
             <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -157,7 +175,7 @@
         </div>
 
         <!-- Printer (Soon) -->
-        <div class="sidebar-nav-item flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-400 opacity-60">
+        <div class="sidebar-nav-item hidden cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-400 opacity-60 lg:flex">
           <div class="flex min-w-0 items-center gap-3 overflow-hidden">
             <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -168,7 +186,7 @@
         </div>
 
         <!-- File STL (Soon) -->
-        <div class="sidebar-nav-item flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-400 opacity-60">
+        <div class="sidebar-nav-item hidden cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-400 opacity-60 lg:flex">
           <div class="flex min-w-0 items-center gap-3 overflow-hidden">
             <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -224,15 +242,16 @@
               <span class="sidebar-text truncate">Preferensi Keuangan</span>
             </a>
 
-            <div class="sidebar-nav-item flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-400 opacity-60">
-              <div class="flex min-w-0 items-center gap-3 overflow-hidden">
-                <svg class="h-5 w-5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-                <span class="sidebar-text truncate">Profil Studio</span>
-              </div>
-              <span class="sidebar-badge rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-slate-500 uppercase">Soon</span>
-            </div>
+            <a
+              href="{{ route('settings.studio') }}"
+              @if (request()->routeIs('settings.studio')) aria-current="page" @endif
+              class="sidebar-nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('settings.studio') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-300/80 hover:text-slate-900' }}"
+            >
+              <svg aria-hidden="true" class="h-5 w-5 shrink-0 {{ request()->routeIs('settings.studio') ? 'text-white' : 'text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span class="sidebar-text truncate">Profil Studio</span>
+            </a>
 
             <a
               href="{{ route('settings.users') }}"
@@ -249,38 +268,72 @@
       </nav>
     </aside>
 
-    <div id="main-content-wrapper" class="min-w-0 flex-1 lg:pl-64">
-      <header class="border-b border-slate-200 bg-white px-6 py-4">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
+    <dialog
+      id="mobile-navigation"
+      aria-labelledby="mobile-navigation-title"
+      class="fixed inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-80 max-w-[calc(100%-2rem)] flex-col overflow-hidden bg-slate-50 text-slate-800 shadow-xl backdrop:bg-slate-950/45 open:flex lg:open:hidden"
+    >
+      <div class="mobile-navigation-header flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 pb-3">
+        <div class="flex min-w-0 items-center gap-2">
+          @if ($studioLogoUrl)
+            <img src="{{ $studioLogoUrl }}" alt="" width="36" height="36" class="size-9 shrink-0 rounded-lg bg-white object-contain" />
+          @endif
+          <h2 id="mobile-navigation-title" class="text-base font-semibold">Volume Studio</h2>
+        </div>
+        <button
+          id="mobile-navigation-close"
+          type="button"
+          aria-label="Tutup menu navigasi"
+          class="grid size-11 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 focus-visible:outline-2 focus-visible:outline-indigo-600"
+        >
+          <svg aria-hidden="true" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-width="2" d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div id="mobile-navigation-content" class="flex min-h-0 flex-1 flex-col"></div>
+      <div class="mobile-navigation-account shrink-0 border-t border-slate-200 bg-white px-4 pt-3">
+        <p class="text-sm font-semibold wrap-anywhere">{{ Auth::user()->name }}</p>
+        <p class="text-xs text-slate-500">{{ Auth::user()->role_label }}</p>
+      </div>
+    </dialog>
+
+    <div id="main-content-wrapper" class="min-w-0">
+      <header class="app-toolbar sticky top-0 z-20 border-b border-slate-200 bg-white lg:static">
+        <div class="flex min-w-0 items-center justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-2 lg:gap-3">
             <button
+              id="mobile-navigation-toggle"
               type="button"
-              class="sidebar-toggle-btn rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none lg:hidden"
-              aria-label="Toggle Menu"
+              class="grid size-11 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600 lg:hidden"
+              aria-label="Buka menu navigasi"
+              aria-controls="mobile-navigation"
+              aria-expanded="false"
+              aria-haspopup="dialog"
             >
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <h2 class="text-lg font-semibold">@yield ('page-title', 'Dashboard')</h2>
+            <h2 class="min-w-0 truncate text-base font-semibold lg:text-lg">@yield ('page-title', 'Dashboard')</h2>
           </div>
 
-          <div class="flex items-center gap-3">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-medium text-slate-800">{{ Auth::user()->name }}</span>
-              <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ Auth::user()->isSuperAdmin() ? 'bg-purple-100 text-purple-700' : 'bg-indigo-100 text-indigo-700' }}">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="hidden min-w-0 items-center gap-2 sm:flex">
+              <span class="truncate text-sm font-medium text-slate-800">{{ Auth::user()->name }}</span>
+              <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {{ Auth::user()->isSuperAdmin() ? 'bg-purple-100 text-purple-700' : 'bg-indigo-100 text-indigo-700' }}">
                 {{ Auth::user()->role_label }}
               </span>
             </div>
 
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" class="shrink-0">
               @csrf
 
               <button
                 type="submit"
-                class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:min-h-0 sm:px-4"
               >
-                <svg class="mr-1.5 h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
                     d="M3 4.25A2.25 2.25 0 0 1 5.25 2h5.5A2.25 2.25 0 0 1 13 4.25v2a.75.75 0 0 1-1.5 0v-2a.75.75 0 0 0-.75-.75h-5.5a.75.75 0 0 0-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 0 0 .75-.75v-2a.75.75 0 0 1 1.5 0v2A2.25 2.25 0 0 1 10.75 18h-5.5A2.25 2.25 0 0 1 3 15.75V4.25Z"
@@ -292,14 +345,14 @@
                     clip-rule="evenodd"
                   />
                 </svg>
-                Logout
+                <span class="sr-only sm:not-sr-only">Logout</span>
               </button>
             </form>
           </div>
         </div>
       </header>
 
-      <main class="p-6 lg:p-8">
+      <main class="app-main min-w-0">
         @yield ('content')
       </main>
     </div>

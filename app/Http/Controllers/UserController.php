@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\TablePagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,7 +36,7 @@ class UserController extends Controller
                 $query->where('is_active', (bool) $selectedStatus);
             });
 
-        $users = $query->latest('id')->paginate(10)->withQueryString();
+        $users = $query->latest('id')->paginate(TablePagination::PER_PAGE)->withQueryString();
         $roles = User::ROLES;
 
         $totalUsers = User::count();

@@ -4,38 +4,60 @@ namespace App\Http\Controllers;
 
 use App\Models\Calculation;
 use App\Models\Setting;
+use App\TablePagination;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class CalculatorController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $calculations = Calculation::latest()->paginate(10);
-
-        return view('calculator.index', compact('calculations'));
-    }
-
-    public function create()
-    {
-        $submissionToken = (string) Str::uuid();
+        $calculations = Calculation::latest('id')->paginate(TablePagination::PER_PAGE);
         $shopeeUnitPrice = (float) Setting::get('calculator_shopee_unit_price', 600);
-        $ratioLimit = (float) Setting::get('calculator_ratio_limit', 2.5);
-        $pricePerGram = (float) Setting::get('calculator_price_per_gram', 600);
-        $pricePerHour = (float) Setting::get('calculator_price_per_hour', 25000);
 
-        return view('calculator.create', compact(
-            'submissionToken',
-            'shopeeUnitPrice',
-            'ratioLimit',
-            'pricePerGram',
-            'pricePerHour'
-        ));
+        return view('calculator.index', compact('calculations', 'shopeeUnitPrice'));
     }
 
-    public function calculate(Request $request)
+    public function create(Request $request): View
     {
-        $request->validate([
+        $previousToken = $request->old('submission_token');
+
+        return view('calculator.create', [
+            'submissionToken' => is_string($previousToken) && Str::isUuid($previousToken) ? $previousToken : (string) Str::uuid(),
+            'canRecalculate' => true,
+        ]);
+    }
+
+    public function show(Calculation $calculation): View
+    {
+        return view('calculator.create', [
+            'calculation' => $calculation,
+            'submissionToken' => $calculation->submission_token,
+            'canRecalculate' => $calculation->submission_token !== null && $calculation->status === Calculation::STATUS_PENDING,
+            'weight' => (float) $calculation->weight,
+            'hours' => $calculation->hours,
+            'minutes' => $calculation->minutes,
+            'totalMinutes' => $calculation->total_minutes,
+            'ratio' => (float) $calculation->ratio,
+            'method' => $calculation->method,
+            'basePrice' => (float) $calculation->base_price,
+            'fee' => (float) $calculation->fee,
+            'fixedCost' => (float) $calculation->fixed_cost,
+            'pricePerItem' => (float) $calculation->price_per_item,
+            'totalPrice' => (float) $calculation->total_price,
+            'shopeeUnitPrice' => (float) Setting::get('calculator_shopee_unit_price', 600),
+            'ratioLimit' => (float) Setting::get('calculator_ratio_limit', 2.5),
+            'pricePerGram' => (float) Setting::get('calculator_price_per_gram', 600),
+            'pricePerHour' => (float) Setting::get('calculator_price_per_hour', 25000),
+        ]);
+    }
+
+    public function calculate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
             'submission_token' => ['required', 'uuid'],
             'weight' => ['required', 'numeric', 'min:0.01'],
             'hours' => ['required', 'integer', 'min:0'],
@@ -48,12 +70,9 @@ class CalculatorController extends Controller
         $feePercentage = (float) Setting::get('calculator_fee_percentage', 8.25);
         $fixedCost = (float) Setting::get('calculator_fixed_cost', 3750);
         $ratioLimit = (float) Setting::get('calculator_ratio_limit', 2.5);
-        $shopeeUnitPrice = (float) Setting::get('calculator_shopee_unit_price', 600);
-
-        $weight = (float) $request->weight;
-        $hours = (int) $request->hours;
-        $minutes = (int) $request->minutes;
-        // $quantity = (int) $request->quantity;
+        $weight = (float) $validated['weight'];
+        $hours = (int) $validated['hours'];
+        $minutes = (int) $validated['minutes'];
 
         $totalMinutes = ($hours * 60) + $minutes;
         $ratio = $totalMinutes / $weight;
@@ -86,46 +105,31 @@ class CalculatorController extends Controller
             'total_price' => $totalPrice,
         ];
 
-        $calculation = Calculation::where('submission_token', $request->submission_token)->first();
+        $submissionToken = $validated['submission_token'];
+        $calculation = DB::transaction(function () use ($data, $submissionToken): Calculation {
+            $calculation = Calculation::query()->createOrFirst(
+                ['submission_token' => $submissionToken],
+                $data + ['reference_no' => 'ORD-'.Str::uuid(), 'status' => Calculation::STATUS_PENDING],
+            );
 
-        if ($calculation) {
-            $calculation->update($data);
-        } else {
-            $calculation = Calculation::create(array_merge($data, [
-                'submission_token' => $request->submission_token,
-                'reference_no' => $this->generateReference(),
-                'status' => 'pending',
-            ]));
+            if ($calculation->wasRecentlyCreated) {
+                $reference = 'ORD-'.$calculation->created_at->format('Ymd').'-'.str_pad((string) $calculation->id, 4, '0', STR_PAD_LEFT);
+                $calculation->update(['reference_no' => $reference]);
+
+                return $calculation;
+            }
+
+            Calculation::query()->whereKey($calculation->id)
+                ->where('status', Calculation::STATUS_PENDING)
+                ->update($data);
+
+            return $calculation->refresh();
+        }, attempts: 3);
+
+        if ($calculation->status !== Calculation::STATUS_PENDING) {
+            return redirect()->route('calculator.index')->with('error', 'Keputusan cetak sudah disimpan. Buat perhitungan baru untuk mengubah harga.');
         }
 
-        $submissionToken = $request->submission_token;
-
-        return view('calculator.create', compact(
-            'calculation',
-            'submissionToken',
-            'weight',
-            'hours',
-            'minutes',
-            // 'quantity',
-            'totalMinutes',
-            'ratio',
-            'method',
-            'basePrice',
-            'fee',
-            'fixedCost',
-            'pricePerItem',
-            'totalPrice',
-            'shopeeUnitPrice',
-            'ratioLimit',
-            'pricePerGram',
-            'pricePerHour'
-        ));
-    }
-
-    private function generateReference(): string
-    {
-        $nextId = (Calculation::max('id') ?? 0) + 1;
-
-        return 'ORD-'.now()->format('Ymd').'-'.str_pad($nextId, 4, '0', STR_PAD_LEFT);
+        return redirect()->route('calculator.show', $calculation);
     }
 }

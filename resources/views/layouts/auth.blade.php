@@ -6,10 +6,11 @@
 
   <title>@yield('title', 'Login') — Volume Studio</title>
 
+  @include('layouts.favicon')
   @vite(['resources/css/app.css'])
 </head>
 
-<body class="bg-slate-100 text-slate-900">
+<body class="auth-page bg-slate-100 text-slate-900">
   @yield('content')
 </body>
 </html>

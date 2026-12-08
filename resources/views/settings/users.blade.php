@@ -4,7 +4,7 @@
 @section('page-title', 'Pengaturan')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-5 sm:space-y-6">
 
   {{-- HEADER & SUBMENU TABS --}}
   <div class="border-b border-slate-200 pb-5">
@@ -13,62 +13,7 @@
       <p class="mt-1 text-sm text-slate-500">Kelola akun anggota tim, hak akses operasional studio, dan profil akun Anda.</p>
     </div>
 
-    {{-- SUBMENU TABS UTAMA --}}
-    <div class="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-      <a
-        href="{{ route('settings.calculator') }}"
-        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
-      >
-        <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-        </svg>
-        <span>Tarif & Parameter Kalkulator</span>
-      </a>
-
-      <button
-        type="button"
-        disabled
-        class="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400"
-      >
-        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-        </svg>
-        <span>Profil Studio</span>
-        <span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-500">Segera</span>
-      </button>
-
-      <a
-        href="{{ route('settings.finance') }}"
-        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
-      >
-        <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-        </svg>
-        <span>Preferensi Keuangan</span>
-      </a>
-
-      <button
-        type="button"
-        disabled
-        class="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400"
-      >
-        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-        </svg>
-        <span>Preset Material</span>
-        <span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-500">Segera</span>
-      </button>
-
-      <a
-        href="{{ route('settings.users') }}"
-        class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm"
-      >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-        <span>Pengguna & Tim</span>
-      </a>
-    </div>
+    @include('settings.tabs')
   </div>
 
   {{-- ALERT NOTIFIKASI --}}
@@ -110,8 +55,8 @@
   @php
     $activeInternalTab = request('tab') === 'profile' ? 'profile' : 'team';
   @endphp
-  <div class="flex items-center justify-between border-b border-slate-200">
-    <div class="flex gap-4">
+  <div class="flex flex-col items-stretch gap-3 border-b border-slate-200 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap gap-2 sm:gap-4">
       <button
         type="button"
         onclick="switchInternalTab('team')"
@@ -142,7 +87,7 @@
         <button
           type="button"
           onclick="openCreateUserModal()"
-          class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          class="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:mb-0 sm:min-h-0 sm:w-auto hover:bg-indigo-700"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -157,8 +102,8 @@
   <div id="panel-team" class="space-y-6 {{ $activeInternalTab === 'team' ? '' : 'hidden' }}">
 
     {{-- KARTU STATISTIK TIM --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm max-sm:first:col-span-2 sm:p-5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-slate-500">Total Pengguna</span>
           <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
@@ -170,7 +115,7 @@
         <p class="mt-2 text-2xl font-bold text-slate-900">{{ $totalUsers }}</p>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm max-sm:first:col-span-2 sm:p-5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-slate-500">Akun Aktif</span>
           <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
@@ -182,7 +127,7 @@
         <p class="mt-2 text-2xl font-bold text-slate-900">{{ $activeUsers }}</p>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm max-sm:first:col-span-2 sm:p-5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-slate-500">Super Admin</span>
           <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
@@ -198,11 +143,11 @@
     {{-- TABEL PENGGUNA --}}
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       {{-- FILTER & PENCARIAN --}}
-      <div class="border-b border-slate-200 p-5">
+      <div class="border-b border-slate-200 p-4 sm:p-5">
         <form
           action="{{ route('settings.users') }}"
           method="GET"
-          class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_160px_auto]"
+          class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-[minmax(0,1fr)_180px_160px_auto]"
         >
           <input type="hidden" name="tab" value="team" />
 
@@ -211,7 +156,7 @@
             name="q"
             value="{{ $search }}"
             placeholder="Cari nama atau email..."
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            class="col-span-2 w-full md:col-span-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
 
           <select
@@ -235,7 +180,7 @@
             <option value="0" {{ $selectedStatus === '0' ? 'selected' : '' }}>Nonaktif</option>
           </select>
 
-          <div class="flex gap-2">
+          <div class="col-span-2 flex gap-2 max-md:*:flex-1 md:col-span-1">
             <button
               type="submit"
               class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
@@ -257,38 +202,38 @@
 
       {{-- DAFTAR TABEL PENGGUNA --}}
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
-            <tr>
-              <th class="px-5 py-4 font-medium">Pengguna</th>
-              <th class="px-5 py-4 font-medium">Peran / Role</th>
-              <th class="px-5 py-4 font-medium">Status Akun</th>
-              <th class="px-5 py-4 font-medium">Terdaftar</th>
-              <th class="px-5 py-4 text-center font-medium">Aksi</th>
+        <table role="table" class="mobile-table w-full text-left text-sm">
+          <thead role="rowgroup" class="border-b border-slate-200 bg-slate-50 text-slate-500">
+            <tr role="row">
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Pengguna</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Peran / Role</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Status Akun</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Terdaftar</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 text-center font-medium">Aksi</th>
             </tr>
           </thead>
 
-          <tbody class="divide-y divide-slate-100">
+          <tbody role="rowgroup" class="divide-y divide-slate-100">
             @forelse ($users as $user)
-              <tr class="transition hover:bg-slate-50">
-                <td class="px-5 py-4">
+              <tr role="row" class="transition hover:bg-slate-50">
+                <td role="cell" data-wide class="px-5 py-4">
                   <div class="flex items-center gap-3">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-sm font-bold text-indigo-700 uppercase">
                       {{ substr($user->name, 0, 2) }}
                     </span>
                     <div>
-                      <div class="flex items-center gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
                         <span class="font-semibold text-slate-900">{{ $user->name }}</span>
                         @if ($user->id === auth()->id())
                           <span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">Anda</span>
                         @endif
                       </div>
-                      <p class="text-xs text-slate-500">{{ $user->email }}</p>
+                      <p class="text-xs wrap-anywhere text-slate-500">{{ $user->email }}</p>
                     </div>
                   </div>
                 </td>
 
-                <td class="px-5 py-4 whitespace-nowrap">
+                <td role="cell" data-label="Peran" class="px-5 py-4 whitespace-nowrap">
                   @if ($user->role === 'super_admin')
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
                       <span class="h-1.5 w-1.5 rounded-full bg-purple-600"></span>
@@ -302,7 +247,7 @@
                   @endif
                 </td>
 
-                <td class="px-5 py-4 whitespace-nowrap">
+                <td role="cell" data-label="Status" class="px-5 py-4 whitespace-nowrap">
                   @if ($user->is_active)
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                       <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
@@ -316,11 +261,11 @@
                   @endif
                 </td>
 
-                <td class="px-5 py-4 whitespace-nowrap text-xs text-slate-500">
+                <td role="cell" data-label="Bergabung" class="px-5 py-4 whitespace-nowrap text-xs text-slate-500">
                   {{ $user->created_at ? $user->created_at->format('d/m/Y') : '-' }}
                 </td>
 
-                <td class="px-5 py-4">
+                <td role="cell" data-actions class="px-5 py-4">
                   <div class="flex items-center justify-center gap-2">
                     {{-- TOMBOL EDIT --}}
                     <button
@@ -366,8 +311,8 @@
                 </td>
               </tr>
             @empty
-              <tr>
-                <td colspan="5" class="px-5 py-12 text-center">
+              <tr role="row">
+                <td role="cell" colspan="5" class="px-5 py-12 text-center">
                   <p class="font-medium text-slate-600">Tidak ada pengguna yang sesuai</p>
                   <p class="mt-1 text-sm text-slate-400">Silakan ubah filter atau tambahkan anggota tim baru.</p>
                 </td>
@@ -379,7 +324,7 @@
 
       {{-- PAGINASI --}}
       @if ($users->hasPages())
-        <div class="border-t border-slate-200 px-5 py-4">{{ $users->links('pagination.custom') }}</div>
+        <div class="border-t border-slate-200 px-4 py-4 sm:px-5">{{ $users->links('pagination.custom') }}</div>
       @endif
     </section>
 
@@ -390,7 +335,7 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
       {{-- KARTU 1: DATA DIRI --}}
-      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div>
           <div class="border-b border-slate-100 pb-4">
             <h2 class="text-base font-semibold text-slate-900">Informasi Akun Saya</h2>
@@ -448,7 +393,7 @@
       </div>
 
       {{-- KARTU 2: GANTI PASSWORD --}}
-      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div>
           <div class="border-b border-slate-100 pb-4">
             <h2 class="text-base font-semibold text-slate-900">Perbarui Kata Sandi</h2>
@@ -516,9 +461,9 @@
 </div>
 
 {{-- MODAL TAMBAH PENGGUNA BARU --}}
-<div id="create-user-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4">
-  <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-xl">
-    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+<div id="create-user-modal" class="mobile-sheet fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/50 sm:items-center sm:p-4">
+  <div class="w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl">
+    <div class="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6">
       <div>
         <h2 class="text-lg font-semibold text-slate-900">Tambah Anggota Tim</h2>
         <p class="mt-1 text-sm text-slate-500">Daftarkan akun staf baru untuk mengakses sistem.</p>
@@ -527,13 +472,14 @@
       <button
         type="button"
         onclick="closeCreateUserModal()"
-        class="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+        aria-label="Tutup formulir"
+          class="flex size-11 shrink-0 items-center justify-center rounded-lg text-xl sm:size-9 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
       >
         &times;
       </button>
     </div>
 
-    <form action="{{ route('settings.users.store') }}" method="POST" class="space-y-4 p-6">
+    <form action="{{ route('settings.users.store') }}" method="POST" class="space-y-4 p-4 sm:p-6">
       @csrf
 
       <div>
@@ -614,7 +560,7 @@
         <label for="create-is-active" class="text-sm text-slate-700 font-medium">Aktifkan akun ini sekarang</label>
       </div>
 
-      <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
+      <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-5 max-sm:*:min-h-11 max-sm:*:flex-auto max-sm:*:justify-center sm:gap-3">
         <button
           type="button"
           onclick="closeCreateUserModal()"
@@ -635,9 +581,9 @@
 </div>
 
 {{-- MODAL EDIT PENGGUNA --}}
-<div id="edit-user-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4">
-  <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-xl">
-    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+<div id="edit-user-modal" class="mobile-sheet fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/50 sm:items-center sm:p-4">
+  <div class="w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl">
+    <div class="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6">
       <div>
         <h2 class="text-lg font-semibold text-slate-900">Edit Data Pengguna</h2>
         <p class="mt-1 text-sm text-slate-500">Perbarui identitas, peran, atau reset kata sandi.</p>
@@ -646,13 +592,14 @@
       <button
         type="button"
         onclick="closeEditUserModal()"
-        class="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+        aria-label="Tutup formulir"
+          class="flex size-11 shrink-0 items-center justify-center rounded-lg text-xl sm:size-9 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
       >
         &times;
       </button>
     </div>
 
-    <form id="edit-user-form" method="POST" class="space-y-4 p-6">
+    <form id="edit-user-form" method="POST" class="space-y-4 p-4 sm:p-6">
       @csrf
       @method('PUT')
 
@@ -719,7 +666,7 @@
         </div>
       </div>
 
-      <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
+      <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-5 max-sm:*:min-h-11 max-sm:*:flex-auto max-sm:*:justify-center sm:gap-3">
         <button
           type="button"
           onclick="closeEditUserModal()"

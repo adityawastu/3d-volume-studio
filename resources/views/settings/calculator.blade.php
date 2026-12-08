@@ -4,7 +4,7 @@
 @section('page-title', 'Pengaturan')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-5 sm:space-y-6">
 
   {{-- HEADER & TABS --}}
   <div class="border-b border-slate-200 pb-5">
@@ -13,62 +13,7 @@
       <p class="mt-1 text-sm text-slate-500">Kelola preferensi studio, tarif kalkulator harga, dan konfigurasi aplikasi.</p>
     </div>
 
-    {{-- SUBMENU TABS --}}
-    <div class="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-      <a
-        href="{{ route('settings.calculator') }}"
-        class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm"
-      >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-        </svg>
-        <span>Tarif & Parameter Kalkulator</span>
-      </a>
-
-      <button
-        type="button"
-        disabled
-        class="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400"
-      >
-        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-        </svg>
-        <span>Profil Studio</span>
-        <span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-500">Segera</span>
-      </button>
-
-      <a
-        href="{{ route('settings.finance') }}"
-        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
-      >
-        <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-        </svg>
-        <span>Preferensi Keuangan</span>
-      </a>
-
-      <button
-        type="button"
-        disabled
-        class="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400"
-      >
-        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-        </svg>
-        <span>Preset Material</span>
-        <span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-500">Segera</span>
-      </button>
-
-      <a
-        href="{{ route('settings.users') }}"
-        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
-      >
-        <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-        <span>Pengguna & Tim</span>
-      </a>
-    </div>
+    @include('settings.tabs')
   </div>
 
   {{-- SUCCESS ALERT --}}
@@ -108,7 +53,7 @@
       <div class="space-y-6 xl:col-span-2">
 
         {{-- SEKSI 1: TARIF DASAR --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div class="border-b border-slate-100 pb-4">
             <h2 class="text-base font-semibold text-slate-900">Tarif Dasar & Ambang Rasio</h2>
             <p class="mt-1 text-xs text-slate-500">Tentukan besaran tarif biaya bahan dan durasi operasional mesin.</p>
@@ -193,7 +138,7 @@
         </div>
 
         {{-- SEKSI 2: BIAYA TAMBAHAN & PLATFORM --}}
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div class="border-b border-slate-100 pb-4">
             <h2 class="text-base font-semibold text-slate-900">Biaya Tambahan & Checkout Marketplace</h2>
             <p class="mt-1 text-xs text-slate-500">Konfigurasi biaya operasional tetap, persentase fee, dan satuan order Shopee.</p>
@@ -278,7 +223,7 @@
         <div class="flex items-center justify-end gap-3 pt-2">
           <button
             type="submit"
-            class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 sm:min-h-0 sm:w-auto text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -291,7 +236,7 @@
 
       {{-- KOLOM KANAN: LIVE SIMULATION PREVIEW (1 Kolom) --}}
       <div>
-        <div class="sticky top-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="rounded-2xl xl:sticky xl:top-6 border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div class="border-b border-slate-100 pb-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-slate-900">Simulasi Interaktif</h3>

@@ -4,13 +4,13 @@
 @section ('page-title', 'Kalkulator Harga')
 
 @section ('content')
-  <div class="space-y-8">
+  <div class="space-y-4 sm:space-y-8">
     {{-- BACK TO ORDER --}}
-    <div class="mb-6 flex items-center justify-between gap-4">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-4">
       <a
         id="back-to-order"
         href="{{ route('calculator.index') }}"
-        class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900"
+        class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 sm:min-h-0 transition hover:text-slate-900"
       >
         <span aria-hidden="true">←</span>
         <span>Kembali ke Riwayat</span>
@@ -26,40 +26,42 @@
       </a>
     </div>
 
-    <div class="grid gap-6 xl:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2">
       {{-- FORM INPUT --}}
-      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div class="mb-6">
-          <div class="flex items-start justify-between gap-4">
+          <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div>
               <h2 class="text-lg font-semibold text-slate-900">Parameter Cetak</h2>
               <p class="mt-1 text-sm text-slate-500">Masukkan data hasil slicing atau upload file G-code.</p>
             </div>
 
-            <div>
-              <input id="gcode-file" type="file" accept=".gcode.3mf" class="hidden" />
+            @if ($canRecalculate)
+                <div>
+                  <input id="gcode-file" type="file" accept=".gcode.3mf" class="peer sr-only" />
 
-              <label
-                for="gcode-file"
-                class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
-              >
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4 4 4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4" />
-                </svg>
+                  <label
+                    for="gcode-file"
+                    class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl sm:min-h-0 sm:w-auto border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 peer-focus-visible:outline-2 peer-focus-visible:outline-indigo-600"
+                  >
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4 4 4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4" />
+                    </svg>
 
-                Upload G-code
-              </label>
-            </div>
+                    Upload G-code
+                  </label>
+                </div>
+            @endif
           </div>
 
           {{-- INFO G-CODE --}}
-          <div id="gcode-info" class="mt-4 hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div id="gcode-info" class="relative mt-4 hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div class="flex items-start justify-between gap-4">
               <div class="min-w-0 flex-1">
-                <p id="gcode-file-name" class="truncate text-sm font-semibold text-slate-700"></p>
-                <p id="gcode-status" class="mt-1 text-xs text-slate-500"></p>
+                <p id="gcode-file-name" class="truncate pr-12 text-sm font-semibold text-slate-700 sm:pr-0"></p>
+                <p id="gcode-status" class="mt-1 pr-12 text-xs text-slate-500 sm:pr-0"></p>
 
-                <div id="gcode-detail" class="mt-3 hidden grid-cols-2 gap-3">
+                <div id="gcode-detail" class="mt-3 hidden gap-2 min-[25rem]:grid-cols-2 sm:gap-3">
                   <div class="rounded-lg bg-white p-3">
                     <p class="text-xs text-slate-400">Total Berat</p>
                     <p id="gcode-weight" class="mt-1 text-sm font-semibold text-slate-700"></p>
@@ -77,13 +79,15 @@
                 </div>
               </div>
 
-              <button
-                id="remove-gcode"
-                type="button"
-                class="shrink-0 text-xs font-medium text-red-500 transition hover:text-red-700"
-              >
-                Hapus
-              </button>
+              @if ($canRecalculate)
+                <button
+                  id="remove-gcode"
+                  type="button"
+                  class="absolute top-1 right-2 min-h-11 min-w-11 shrink-0 text-xs font-medium text-red-600 transition hover:text-red-700 sm:static sm:min-h-0 sm:min-w-0"
+                >
+                  Hapus
+                </button>
+              @endif
             </div>
           </div>
         </div>
@@ -93,113 +97,119 @@
 
           <input type="hidden" name="submission_token" value="{{ $submissionToken }}" />
 
-          {{-- BERAT --}}
-          <div>
-            <label for="weight" class="mb-2 block text-sm font-medium text-slate-700">Berat Filament</label>
+          <fieldset class="min-w-0" @disabled(! $canRecalculate)>
+            {{-- BERAT --}}
+            <div>
+              <label for="weight" class="mb-2 block text-sm font-medium text-slate-700">Berat Filament</label>
 
-            <div class="flex">
+              <div class="flex">
+                <input
+                  id="weight"
+                  name="weight"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value="{{ old('weight', $weight ?? '') }}"
+                  placeholder="Masukkan Berat"
+                  class="min-w-0 flex-1 rounded-l-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  required
+                />
+
+                <span
+                  class="flex items-center rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 px-4 text-sm text-slate-500"
+                >
+                  gram
+                </span>
+              </div>
+            </div>
+
+            {{-- WAKTU --}}
+            <div class="mt-5">
+              <label class="mb-2 block text-sm font-medium text-slate-700">Estimasi Waktu Print</label>
+
+              <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                <div>
+                  <label for="hours" class="mb-2 block text-xs text-slate-500">Jam</label>
+
+                  <input
+                    id="hours"
+                    name="hours"
+                    type="number"
+                    min="0"
+                    value="{{ old('hours', $hours ?? 0) }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label for="minutes" class="mb-2 block text-xs text-slate-500">Menit</label>
+
+                  <input
+                    id="minutes"
+                    name="minutes"
+                    type="number"
+                    min="0"
+                    max="59"
+                    value="{{ old('minutes', $minutes ?? 0) }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            {{-- QUANTITY --}}
+            {{-- <div class="mt-5">
+              <label for="quantity" class="mb-2 block text-sm font-medium text-slate-700">Quantity</label>
+
               <input
-                id="weight"
-                name="weight"
+                id="quantity"
+                name="quantity"
                 type="number"
-                min="0.01"
-                step="0.01"
-                value="{{ old('weight', $weight ?? '') }}"
-                placeholder="Masukkan Berat"
-                class="min-w-0 flex-1 rounded-l-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                min="1"
+                value="{{ old('quantity', $quantity ?? 1) }}"
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 required
               />
+            </div> --}}
 
-              <span
-                class="flex items-center rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 px-4 text-sm text-slate-500"
+            {{-- VALIDATION ERROR --}}
+            @if ($errors->any())
+              <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
+                <p class="mb-2 text-sm font-semibold text-red-700">Periksa kembali input berikut:</p>
+
+                <ul class="list-inside list-disc space-y-1 text-sm text-red-600">
+                  @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                  @endforeach
+                </ul>
+              </div>
+            @endif
+
+            {{-- BUTTON --}}
+            @if ($canRecalculate)
+            <div class="mt-5">
+              <button
+                type="submit"
+                id="calculate-button"
+                class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                gram
-              </span>
+                Hitung Harga
+              </button>
             </div>
-          </div>
-
-          {{-- WAKTU --}}
-          <div class="mt-5">
-            <label class="mb-2 block text-sm font-medium text-slate-700">Estimasi Waktu Print</label>
-
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <label for="hours" class="mb-2 block text-xs text-slate-500">Jam</label>
-
-                <input
-                  id="hours"
-                  name="hours"
-                  type="number"
-                  min="0"
-                  value="{{ old('hours', $hours ?? 0) }}"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  required
-                />
-              </div>
-
-              <div>
-                <label for="minutes" class="mb-2 block text-xs text-slate-500">Menit</label>
-
-                <input
-                  id="minutes"
-                  name="minutes"
-                  type="number"
-                  min="0"
-                  max="59"
-                  value="{{ old('minutes', $minutes ?? 0) }}"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  required
-                />
-              </div>
-            </div>
-          </div>
-
-          {{-- QUANTITY --}}
-          {{-- <div class="mt-5">
-            <label for="quantity" class="mb-2 block text-sm font-medium text-slate-700">Quantity</label>
-
-            <input
-              id="quantity"
-              name="quantity"
-              type="number"
-              min="1"
-              value="{{ old('quantity', $quantity ?? 1) }}"
-              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              required
-            />
-          </div> --}}
-
-          {{-- VALIDATION ERROR --}}
-          @if ($errors->any())
-            <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
-              <p class="mb-2 text-sm font-semibold text-red-700">Periksa kembali input berikut:</p>
-
-              <ul class="list-inside list-disc space-y-1 text-sm text-red-600">
-                @foreach ($errors->all() as $error)
-                  <li>{{ $error }}</li>
-                @endforeach
-              </ul>
-            </div>
-          @endif
-
-          {{-- BUTTON --}}
-          <div class="mt-5">
-            <button
-              type="submit"
-              id="calculate-button"
-              class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              Hitung Harga
-            </button>
-          </div>
+            @endif
+          </fieldset>
         </form>
       </section>
 
       {{-- HASIL INTERNAL --}}
-      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section id="calculation-result" aria-labelledby="calculation-result-title" tabindex="-1" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm [scroll-margin-top:calc(4.5rem+env(safe-area-inset-top))] sm:p-6">
         <div class="mb-6">
-          <h2 class="text-lg font-semibold text-slate-900">Hasil Perhitungan</h2>
-          <p class="mt-1 text-sm text-slate-500">Informasi ini digunakan untuk kebutuhan internal.</p>
+          <h2 id="calculation-result-title" class="text-lg font-semibold text-slate-900">Hasil Perhitungan</h2>
+          @isset ($calculation)
+            <p class="mt-1 text-sm text-slate-500">{{ $calculation->reference_no }}</p>
+          @endisset
         </div>
 
         @isset ($pricePerItem)
@@ -247,28 +257,37 @@
 
             {{-- TOTAL --}}
             <div class="rounded-2xl bg-slate-900 p-5 text-white">
-              <div class="flex items-end justify-between gap-4">
+              <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                 <div>
                   <p class="text-sm text-slate-300">Total Order</p>
                   {{-- <p class="mt-1 text-sm text-slate-400">{{ $quantity }} pcs</p> --}}
                 </div>
 
-                <p class="text-2xl font-bold">Rp{{ number_format($totalPrice, 0, ',', '.') }}</p>
+                <p class="text-2xl font-bold wrap-anywhere">Rp{{ number_format($totalPrice, 0, ',', '.') }}</p>
               </div>
             </div>
 
             {{-- DOWNLOAD QUOTATION --}}
-            <button
-              type="button"
-              id="export-quotation"
-              class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
-            >
-              Download Quotation
-            </button>
+            <div class="grid gap-2">
+              <button
+                type="button"
+                id="export-quotation"
+                class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              >
+                Download Quotation
+              </button>
+              <a
+                id="quotation-back-to-history"
+                href="{{ route('calculator.index') }}"
+                class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                Kembali ke Riwayat
+              </a>
+            </div>
           </div>
         @else
           <div
-            class="flex min-h-80 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center"
+            class="flex min-h-36 items-center justify-center sm:min-h-80 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center"
           >
             <div>
               <p class="font-medium text-slate-700">Belum ada perhitungan</p>
@@ -281,7 +300,7 @@
 
     {{-- QUOTATION CUSTOMER - TIDAK DITAMPILKAN --}}
     @isset ($pricePerItem)
-      <div class="absolute top-0 left-[-9999px]">
+      <div aria-hidden="true" class="pointer-events-none absolute top-0 left-[-9999px]">
         <div id="quotation-card" class="shrink-0 bg-white p-10 text-slate-900" style="width: 720px">
           {{-- BRAND --}}
           <div>
@@ -350,7 +369,7 @@
                 {{-- <p class="mt-1 text-xs text-slate-400">{{ $quantity }} pcs</p> --}}
               </div>
 
-              <p class="text-2xl font-bold">Rp{{ number_format($totalPrice, 0, ',', '.') }}</p>
+              <p class="text-2xl font-bold wrap-anywhere">Rp{{ number_format($totalPrice, 0, ',', '.') }}</p>
             </div>
           </div>
 
@@ -405,6 +424,8 @@
       // Preview tetap ada setelah Hitung Harga / reload.
       // =========================================================
       const GCODE_STORAGE_KEY = '3d-volume-studio-gcode';
+      const submissionToken = @json ($submissionToken);
+      const hasSavedCalculation = @json (isset($calculation));
 
       let plateData = [];
 
@@ -432,7 +453,7 @@
       // =========================================================
       function saveGcodeData(data) {
         try {
-          sessionStorage.setItem(GCODE_STORAGE_KEY, JSON.stringify(data));
+          sessionStorage.setItem(GCODE_STORAGE_KEY, JSON.stringify({ ...data, submissionToken }));
         } catch (error) {
           console.error('Gagal menyimpan data G-code:', error);
         }
@@ -449,7 +470,9 @@
             return null;
           }
 
-          return JSON.parse(savedData);
+          const data = JSON.parse(savedData);
+
+          return submissionToken && data?.submissionToken === submissionToken ? data : null;
         } catch (error) {
           console.error('Gagal membaca data G-code:', error);
           return null;
@@ -523,7 +546,7 @@
           previewCard.className = 'overflow-hidden rounded-xl border border-slate-200 bg-white';
 
           previewCard.innerHTML = `
-                    <div class="flex aspect-square items-center justify-center bg-slate-100 p-2">
+                    <div class="flex h-36 items-center justify-center bg-slate-100 p-2 sm:aspect-square sm:h-auto">
                         <img src="${plate.preview}" alt="Preview Plate ${plate.plate}" class="h-full w-full object-contain">
                     </div>
 
@@ -827,11 +850,11 @@
       if (savedGcodeData) {
         renderGcodeData(savedGcodeData);
 
-        if (!weightInput.value) {
+        if (!hasSavedCalculation && !weightInput.value) {
           weightInput.value = Number(savedGcodeData.totalWeight).toFixed(2);
         }
 
-        if (Number(hoursInput.value) === 0 && Number(minutesInput.value) === 0) {
+        if (!hasSavedCalculation && Number(hoursInput.value) === 0 && Number(minutesInput.value) === 0) {
           hoursInput.value = savedGcodeData.hours;
           minutesInput.value = savedGcodeData.minutes;
         }
@@ -873,24 +896,6 @@
       }
 
       // =========================================================
-      // [27] ORDER BARU and Back To Order
-      // =========================================================
-      const newOrderLink = document.getElementById('new-order-link');
-
-      if (newOrderLink) {
-        newOrderLink.addEventListener('click', function () {
-          clearSavedGcodeData();
-        });
-      }
-
-      const backToOrder = document.getElementById('back-to-order');
-
-      if (backToOrder) {
-        backToOrder.addEventListener('click', function () {
-          clearSavedGcodeData();
-        });
-      }
-      // =========================================================
       // [28] ANTI DOUBLE SUBMIT
       // G-code tidak dihapus di sini.
       // =========================================================
@@ -909,6 +914,14 @@
           calculateButton.disabled = true;
           calculateButton.textContent = 'Menghitung...';
         });
+
+        window.addEventListener('pageshow', function (event) {
+          if (event.persisted) {
+            delete calculatorForm.dataset.submitting;
+            calculateButton.disabled = false;
+            calculateButton.textContent = 'Hitung Harga';
+          }
+        });
       }
 
       // =========================================================
@@ -916,6 +929,12 @@
       // =========================================================
       const exportButton = document.getElementById('export-quotation');
       const quotationCard = document.getElementById('quotation-card');
+
+      if (exportButton && window.matchMedia('(width < 80rem)').matches) {
+        const result = document.getElementById('calculation-result');
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: 'start' });
+      }
 
       // =========================================================
       // [30] TUNGGU SEMUA GAMBAR

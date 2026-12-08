@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Expense;
 use App\Models\Setting;
+use App\TablePagination;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -38,7 +39,7 @@ class ExpenseController extends Controller
         $expenses = $query
             ->latest('expense_date')
             ->latest('id')
-            ->paginate(5)
+            ->paginate(TablePagination::PER_PAGE)
             ->withQueryString();
 
         $totalThisMonth = Expense::whereYear('expense_date', now()->year)

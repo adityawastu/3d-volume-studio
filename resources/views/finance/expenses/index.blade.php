@@ -4,7 +4,7 @@
 @section ('page-title', 'Keuangan')
 
 @section ('content')
-  <div class="space-y-6">
+  <div class="space-y-5 sm:space-y-6">
     {{-- HEADER DENGAN TOMBOL INPUT DI KANAN ATAS --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -16,7 +16,7 @@
         <button
           type="button"
           id="open-create-expense"
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 sm:min-h-0 sm:w-auto text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -39,38 +39,40 @@
     @endif
 
     {{-- RINGKASAN STATISTIK --}}
-    <div class="grid gap-4 sm:grid-cols-2">
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
         <p class="text-sm text-slate-500">Pengeluaran Bulan Ini</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900">Rp{{ number_format($totalThisMonth, 0, ',', '.') }}</p>
+        <p class="mt-2 text-lg font-bold wrap-anywhere text-slate-900 sm:text-2xl">Rp{{ number_format($totalThisMonth, 0, ',', '.') }}</p>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
         <p class="text-sm text-slate-500">Transaksi Bulan Ini</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900">{{ $transactionsThisMonth }}</p>
+        <p class="mt-2 text-lg font-bold wrap-anywhere text-slate-900 sm:text-2xl">{{ $transactionsThisMonth }}</p>
       </div>
     </div>
 
     {{-- TABEL PENGELUARAN (FULL WIDTH) --}}
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       {{-- FILTER & PENCARIAN --}}
-      <div class="border-b border-slate-200 p-5">
+      <div class="border-b border-slate-200 p-4 sm:p-5">
         <form
           action="{{ route('finance.expenses.index') }}"
           method="GET"
-          class="grid gap-3 md:grid-cols-[minmax(0,1fr)_170px_170px_auto]"
+          class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-[minmax(0,1fr)_170px_170px_auto]"
         >
           <input
             type="text"
             name="q"
             value="{{ $search }}"
             placeholder="Cari pengeluaran..."
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            aria-label="Cari pengeluaran"
+            class="col-span-2 min-h-11 md:col-span-1 md:min-h-0 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
 
           <select
             name="category"
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            aria-label="Kategori pengeluaran"
+            class="min-h-11 w-full md:min-h-0 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           >
             <option value="">Semua Kategori</option>
             @foreach ($categories as $category)
@@ -84,10 +86,11 @@
             type="month"
             name="month"
             value="{{ $selectedMonth }}"
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            aria-label="Filter bulan"
+            class="min-h-11 w-full md:min-h-0 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
 
-          <div class="flex gap-2">
+          <div class="col-span-2 flex gap-2 max-md:*:flex-1 md:col-span-1">
             <button
               type="submit"
               class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
@@ -109,50 +112,50 @@
 
       {{-- DAFTAR DATA PENGELUARAN --}}
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
-            <tr>
-              <th class="px-5 py-4 font-medium">Tanggal</th>
-              <th class="px-5 py-4 font-medium">Pengeluaran</th>
-              <th class="px-5 py-4 font-medium">Kategori</th>
-              <th class="px-5 py-4 font-medium">Qty</th>
-              <th class="px-5 py-4 font-medium">Harga</th>
-              <th class="px-5 py-4 font-medium">Total</th>
-              <th class="px-5 py-4 text-center font-medium">Aksi</th>
+        <table role="table" class="mobile-table w-full text-left text-sm">
+          <thead role="rowgroup" class="border-b border-slate-200 bg-slate-50 text-slate-500">
+            <tr role="row">
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Tanggal</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Pengeluaran</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Kategori</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Qty</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Harga</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 font-medium">Total</th>
+              <th role="columnheader" scope="col" class="px-5 py-4 text-center font-medium">Aksi</th>
             </tr>
           </thead>
 
-          <tbody class="divide-y divide-slate-100">
+          <tbody role="rowgroup" class="divide-y divide-slate-100">
             @forelse ($expenses as $expense)
-              <tr class="transition hover:bg-slate-50">
-                <td class="px-5 py-4 whitespace-nowrap text-slate-600">
+              <tr role="row" class="transition hover:bg-slate-50">
+                <td role="cell" data-label="Tanggal" class="px-5 py-4 whitespace-nowrap text-slate-600">
                   {{ $expense->expense_date->format('d/m/Y') }}
                 </td>
 
-                <td class="px-5 py-4">
+                <td role="cell" data-wide class="max-sm:order-first px-5 py-4">
                   <p class="font-medium text-slate-900">{{ $expense->name }}</p>
                   @if ($expense->notes)
-                    <p class="mt-1 max-w-xs truncate text-xs text-slate-400">{{ $expense->notes }}</p>
+                    <p class="mt-1 max-w-xs text-xs text-slate-500 sm:truncate">{{ $expense->notes }}</p>
                   @endif
                 </td>
 
-                <td class="px-5 py-4">
-                  <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium whitespace-nowrap text-slate-600">
+                <td role="cell" data-label="Kategori" class="px-5 py-4">
+                  <span class="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-medium sm:whitespace-nowrap text-slate-600">
                     {{ $expense->category }}
                   </span>
                 </td>
 
-                <td class="px-5 py-4 text-slate-600">{{ number_format($expense->quantity, 0, ',', '.') }}</td>
+                <td role="cell" data-label="Jumlah" class="px-5 py-4 text-slate-600">{{ number_format($expense->quantity, 0, ',', '.') }}</td>
 
-                <td class="px-5 py-4 whitespace-nowrap text-slate-600">
+                <td role="cell" data-label="Harga Satuan" class="px-5 py-4 whitespace-nowrap text-slate-600">
                   Rp{{ number_format($expense->unit_price, 0, ',', '.') }}
                 </td>
 
-                <td class="px-5 py-4 font-semibold whitespace-nowrap text-slate-900">
+                <td role="cell" data-label="Total" class="px-5 py-4 font-semibold whitespace-nowrap text-slate-900">
                   Rp{{ number_format($expense->total_amount, 0, ',', '.') }}
                 </td>
 
-                <td class="px-5 py-4">
+                <td role="cell" data-actions class="px-5 py-4">
                   <div class="flex items-center justify-center gap-2">
                     <button
                       type="button"
@@ -180,8 +183,8 @@
                 </td>
               </tr>
             @empty
-              <tr>
-                <td colspan="7" class="px-5 py-12 text-center">
+              <tr role="row">
+                <td role="cell" colspan="7" class="px-5 py-12 text-center">
                   <p class="font-medium text-slate-600">Belum ada data pengeluaran</p>
                   <p class="mt-1 text-sm text-slate-400">Tambahkan pengeluaran baru melalui tombol di sebelah kanan atas.</p>
                 </td>
@@ -193,15 +196,15 @@
 
       {{-- PAGINATION --}}
       @if ($expenses->hasPages())
-        <div class="border-t border-slate-200 px-5 py-4">{{ $expenses->links('pagination.custom') }}</div>
+        <div class="border-t border-slate-200 px-4 py-4 sm:px-5">{{ $expenses->links('pagination.custom') }}</div>
       @endif
     </section>
   </div>
 
   {{-- MODAL INPUT PENGELUARAN BARU --}}
-  <div id="create-expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4">
-    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-xl">
-      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <div id="create-expense-modal" class="mobile-sheet fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/50 sm:items-center sm:p-4">
+    <div class="w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6">
         <div>
           <h2 class="text-lg font-semibold text-slate-900">Tambah Pengeluaran</h2>
           <p class="mt-1 text-sm text-slate-500">Masukkan transaksi pengeluaran bisnis yang baru.</p>
@@ -210,13 +213,14 @@
         <button
           type="button"
           id="close-create-expense"
-          class="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          aria-label="Tutup formulir"
+          class="flex size-11 shrink-0 items-center justify-center rounded-lg text-xl sm:size-9 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
         >
           &times;
         </button>
       </div>
 
-      <form id="create-expense-form" action="{{ route('finance.expenses.store') }}" method="POST" class="space-y-5 p-6">
+      <form id="create-expense-form" action="{{ route('finance.expenses.store') }}" method="POST" class="space-y-5 p-4 sm:p-6">
         @csrf
 
         <div>
@@ -268,7 +272,8 @@
           <select
             id="create-expense-category"
             name="category"
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            aria-label="Kategori pengeluaran"
+            class="min-h-11 w-full md:min-h-0 rounded-xl border border-slate-300 bg-white px-4 py-3 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             required
           >
             <option value="">Pilih kategori</option>
@@ -280,7 +285,7 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label for="create-expense-quantity" class="mb-2 block text-sm font-medium text-slate-700">Jumlah</label>
             <input
@@ -312,7 +317,7 @@
         </div>
 
         <div class="rounded-xl bg-slate-50 p-4">
-          <div class="flex items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <span class="text-sm text-slate-500">Total Pengeluaran</span>
             <span id="create-expense-total" class="text-lg font-bold text-slate-900">Rp0</span>
           </div>
@@ -339,7 +344,7 @@
           </div>
         @endif
 
-        <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
+        <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-5 max-sm:*:min-h-11 max-sm:*:flex-auto max-sm:*:justify-center sm:gap-3">
           <button
             type="button"
             id="cancel-create-expense"
@@ -361,9 +366,9 @@
   </div>
 
   {{-- MODAL EDIT PENGELUARAN --}}
-  <div id="edit-expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4">
-    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-xl">
-      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+  <div id="edit-expense-modal" class="mobile-sheet fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/50 sm:items-center sm:p-4">
+    <div class="w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-xl sm:max-h-[90vh] sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6">
         <div>
           <h2 class="text-lg font-semibold text-slate-900">Edit Pengeluaran</h2>
           <p class="mt-1 text-sm text-slate-500">Perbarui data transaksi pengeluaran.</p>
@@ -372,13 +377,14 @@
         <button
           type="button"
           id="close-edit-expense"
-          class="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          aria-label="Tutup formulir"
+          class="flex size-11 shrink-0 items-center justify-center rounded-lg text-xl sm:size-9 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
         >
           &times;
         </button>
       </div>
 
-      <form id="edit-expense-form" method="POST" class="space-y-5 p-6">
+      <form id="edit-expense-form" method="POST" class="space-y-5 p-4 sm:p-6">
         @csrf
         @method ('PATCH')
 
@@ -409,7 +415,8 @@
           <select
             id="edit-expense-category"
             name="category"
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            aria-label="Kategori pengeluaran"
+            class="min-h-11 w-full md:min-h-0 rounded-xl border border-slate-300 bg-white px-4 py-3 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             required
           >
             @foreach ($categories as $category)
@@ -418,7 +425,7 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label for="edit-expense-quantity" class="mb-2 block text-sm font-medium text-slate-700">Jumlah</label>
             <input
@@ -447,7 +454,7 @@
         </div>
 
         <div class="rounded-xl bg-slate-50 p-4">
-          <div class="flex items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <span class="text-sm text-slate-500">Total Pengeluaran</span>
             <span id="edit-expense-total" class="text-lg font-bold text-slate-900">Rp0</span>
           </div>
@@ -463,7 +470,7 @@
           ></textarea>
         </div>
 
-        <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
+        <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-5 max-sm:*:min-h-11 max-sm:*:flex-auto max-sm:*:justify-center sm:gap-3">
           <button
             type="button"
             id="cancel-edit-expense"
@@ -485,8 +492,8 @@
   </div>
 
   {{-- MODAL HAPUS PENGELUARAN --}}
-  <div id="delete-expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white shadow-xl">
+  <div id="delete-expense-modal" class="mobile-sheet fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/50 sm:items-center sm:p-4">
+    <div class="w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-xl sm:rounded-2xl">
       <div class="p-6">
         <div class="flex items-start gap-4">
           <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">

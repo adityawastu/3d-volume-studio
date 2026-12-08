@@ -6,6 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Calculation extends Model
 {
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_FIXED = 'fixed';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const PRINT_STATUS_LABELS = [
+        'queued' => 'Queued',
+        'in_progress' => 'In Progress',
+        'completed' => 'Completed',
+    ];
+
     protected $fillable = [
         'reference_no',
         'submission_token',
@@ -22,6 +34,7 @@ class Calculation extends Model
         'quantity',
         'total_price',
         'status',
+        'print_status',
         'fixed_at',
     ];
 

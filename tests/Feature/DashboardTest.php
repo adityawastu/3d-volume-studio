@@ -47,8 +47,7 @@ class DashboardTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Dashboard Keuangan');
-        $response->assertSee('Total Pemasukan');
-        $response->assertSee('Total Pengeluaran');
+        $response->assertSeeTextInOrder(['Total Pemasukan', 'Total Pengeluaran', 'Saldo Uang', 'Rp30.000']);
         $response->assertViewHas('summary', fn (array $summary) => $summary['income'] === 150000.0);
         $response->assertSee('Transfer Bank');
         $response->assertSee('Direct Order 3D Print');
@@ -83,11 +82,29 @@ class DashboardTest extends TestCase
             'amount' => 300000,
         ]);
 
+        Expense::create([
+            'expense_date' => '2026-09-21',
+            'name' => 'September Filament',
+            'category' => 'Material',
+            'quantity' => 1,
+            'unit_price' => 250000.75,
+            'total_amount' => 250000.75,
+        ]);
+
+        Expense::create([
+            'expense_date' => '2026-10-14',
+            'name' => 'October Filament',
+            'category' => 'Material',
+            'quantity' => 1,
+            'unit_price' => 400000,
+            'total_amount' => 400000,
+        ]);
+
         // Filter by September 2026
         $response = $this->actingAs($user)->get('/?month=2026-09');
 
         $response->assertStatus(200);
-        $response->assertSee('Rp200.000');
+        $response->assertSeeTextInOrder(['Total Pemasukan', 'Rp200.000', 'Total Pengeluaran', 'Rp250.001', 'Saldo Uang', '-Rp150.000,75']);
         $response->assertSee('September Order');
         $response->assertDontSee('October Shopee Order');
     }
@@ -113,6 +130,7 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get('/?start_date=2026-05-01&end_date=2026-05-31');
 
         $response->assertStatus(200);
+        $response->assertSeeTextInOrder(['Total Pemasukan', 'Rp50.000', 'Saldo Uang', 'Rp125.000']);
         $response->assertSee('May Order');
         $response->assertDontSee('June Order');
     }

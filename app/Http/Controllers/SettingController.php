@@ -59,6 +59,40 @@ class SettingController extends Controller
             ->with('success', 'Pengaturan tarif & parameter kalkulator berhasil diperbarui.');
     }
 
+    public function studio(): View
+    {
+        $studioProfile = Setting::get('studio_profile', ['name' => 'Volume Studio']);
+
+        return view('settings.studio', compact('studioProfile'));
+    }
+
+    public function updateStudio(Request $request): RedirectResponse
+    {
+        $studioProfile = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['nullable', 'string', 'email', 'max:254'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'address' => ['nullable', 'string', 'max:500'],
+        ], [
+            'name.required' => 'Nama studio wajib diisi.',
+            'name.string' => 'Nama studio harus berupa teks.',
+            'name.max' => 'Nama studio maksimal 120 karakter.',
+            'email.string' => 'Alamat email harus berupa teks.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.max' => 'Alamat email maksimal 254 karakter.',
+            'phone.string' => 'Nomor telepon harus berupa teks.',
+            'phone.max' => 'Nomor telepon maksimal 40 karakter.',
+            'address.string' => 'Alamat studio harus berupa teks.',
+            'address.max' => 'Alamat studio maksimal 500 karakter.',
+        ]);
+
+        Setting::set('studio_profile', $studioProfile, 'studio', 'json', 'Identitas dan kontak studio');
+
+        return redirect()
+            ->route('settings.studio')
+            ->with('success', 'Profil studio berhasil diperbarui.');
+    }
+
     /**
      * Tampilkan halaman pengaturan preferensi keuangan (kategori pengeluaran & metode pembayaran).
      */

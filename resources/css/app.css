@@ -9,19 +9,6 @@
     'Noto Color Emoji';
 }
 
-/* ==========================================================================
-   Sidebar Transitions & Hover-Expand in Collapsed State
-   ========================================================================== */
-
-#app-sidebar {
-  overflow-x: hidden;
-  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#main-content-wrapper {
-  transition: padding-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 /* Sleek minimalist scrollbar for sidebar nav */
 #app-sidebar nav::-webkit-scrollbar {
   width: 4px;
@@ -34,46 +21,36 @@
   background: transparent;
 }
 
-/* Desktop icon-only & hover-expand behavior */
-@media (min-width: 1024px) {
-  /* Default collapsed mode (when mouse is NOT hovering over sidebar) */
-  html.sidebar-collapsed #app-sidebar {
-    width: 5rem !important; /* 80px */
+@media (width >= 64rem) {
+  .app-layout {
+    grid-template-columns: 16rem minmax(0, 1fr);
   }
 
-  html.sidebar-collapsed #main-content-wrapper {
-    padding-left: 5rem !important; /* 80px */
-  }
+  html.sidebar-collapsed:not(.sidebar-hover-expanded) {
+    .app-layout {
+      grid-template-columns: 5rem minmax(0, 1fr);
+    }
 
-  html.sidebar-collapsed #app-sidebar:not(:hover) nav {
-    overflow-y: hidden !important;
-  }
+    #app-sidebar {
+      .sidebar-text {
+        @apply sr-only;
+      }
 
-  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-text,
-  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-chevron,
-  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-badge,
-  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-sub-items {
-    display: none !important;
-  }
+      :is(.sidebar-chevron, .sidebar-badge, .sidebar-sub-items) {
+        display: none;
+      }
 
-  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-header {
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 0.5rem !important;
-    padding-left: 0.5rem !important;
-    padding-right: 0.5rem !important;
-  }
+      .sidebar-header {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding-inline: 0.5rem;
+      }
 
-  html.sidebar-collapsed #app-sidebar:not(:hover) .sidebar-nav-item {
-    justify-content: center !important;
-    padding-left: 0.5rem !important;
-    padding-right: 0.5rem !important;
-  }
-
-  /* When mouse HOVERS over collapsed sidebar: expands to full width as overlay */
-  html.sidebar-collapsed #app-sidebar:hover {
-    width: 16rem !important; /* 256px / w-64 */
-    box-shadow: 4px 0 24px -4px rgba(0, 0, 0, 0.12);
+      .sidebar-nav-item {
+        justify-content: center;
+        padding-inline: 0.5rem;
+      }
+    }
   }
 }
 
@@ -86,9 +63,140 @@ html.sidebar-collapsed .sidebar-icon-collapsed {
   display: block !important;
 }
 
-/* Mobile collapsible nav */
-@media (max-width: 1023px) {
-  html.sidebar-collapsed #app-sidebar nav {
-    display: none !important;
+.app-toolbar {
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  padding-bottom: 0.5rem;
+}
+
+.app-toolbar,
+.app-main {
+  padding-left: max(0.875rem, env(safe-area-inset-left));
+  padding-right: max(0.875rem, env(safe-area-inset-right));
+}
+
+.app-main {
+  padding-top: 1rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.mobile-navigation-header {
+  padding-top: calc(0.75rem + env(safe-area-inset-top));
+}
+
+.mobile-navigation-header,
+.mobile-navigation-account {
+  padding-left: max(1rem, env(safe-area-inset-left));
+}
+
+.mobile-navigation-account {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+#mobile-navigation nav {
+  padding-left: max(0.625rem, env(safe-area-inset-left));
+}
+
+#mobile-navigation .sidebar-nav-item {
+  min-height: 2.75rem;
+}
+
+html:has(#mobile-navigation[open], #studio-logo-dialog[open]) {
+  overflow: hidden;
+}
+
+.studio-logo-canvas {
+  background-image: repeating-conic-gradient(var(--color-slate-200) 0% 25%, transparent 0% 50%);
+  background-size: 16px 16px;
+}
+
+@media (width >= 40rem) {
+  .app-toolbar,
+  .app-main {
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+
+  .app-main {
+    padding-top: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .app-toolbar {
+    padding-block: 1rem;
+  }
+
+  .app-main {
+    padding: 2rem;
+  }
+}
+
+@media (width < 40rem) {
+  :is(.responsive-dashboard, .auth-page) :is(input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='file']), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 1rem;
+  }
+
+  .mobile-table,
+  .mobile-table tbody {
+    display: block;
+  }
+
+  .mobile-table thead {
+    @apply sr-only;
+  }
+
+  .mobile-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+  }
+
+  .mobile-table td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-table td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / '';
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-slate-500);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .mobile-table :is([data-wide], [data-actions], [colspan]) {
+    grid-column: 1 / -1;
+  }
+
+  .mobile-table [colspan] {
+    padding-block: 1rem;
+    text-align: center;
+  }
+
+  .mobile-table [data-actions] > div {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .mobile-table [data-actions] :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .mobile-sheet > div {
+    max-height: calc(100dvh - 1rem - env(safe-area-inset-top));
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
