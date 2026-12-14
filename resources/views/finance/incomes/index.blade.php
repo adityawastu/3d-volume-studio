@@ -34,7 +34,7 @@
           id="open-income-form"
           class="min-h-11 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
         >
-          Tambah Pemasukan
+          + Input Pemasukan
         </button>
       @endif
     </div>
@@ -115,17 +115,28 @@
           <tbody role="rowgroup" class="divide-y divide-slate-100">
             @forelse ($incomes as $income)
               <tr role="row" class="align-middle hover:bg-slate-50">
-                <td role="cell" data-label="Tanggal" class="px-5 py-4 whitespace-nowrap text-slate-600">{{ $income->income_date->format('d/m/Y') }}</td>
-                <td role="cell" data-label="Nominal" class="px-5 py-4 text-right font-semibold whitespace-nowrap text-slate-900">
+                <td role="cell" data-label="Tanggal" class="px-5 py-4 whitespace-nowrap text-slate-600">
+                  {{ $income->income_date->format('d/m/Y') }}
+                </td>
+                <td
+                  role="cell"
+                  data-label="Nominal"
+                  class="px-5 py-4 text-right font-semibold whitespace-nowrap text-slate-900"
+                >
                   {{ $formatRupiah($income->amount) }}
                 </td>
                 <td role="cell" data-label="Sumber Pesanan" class="px-5 py-4">
                   <span
-                    class="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-medium sm:whitespace-nowrap text-slate-700"
+                    class="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 sm:whitespace-nowrap"
                     >{{ $income->sourceLabel() }}</span
                   >
                 </td>
-                <td role="cell" data-wide data-label="Catatan" class="w-full min-w-48 px-5 py-4 text-left text-slate-600">
+                <td
+                  role="cell"
+                  data-wide
+                  data-label="Catatan"
+                  class="w-full min-w-48 px-5 py-4 text-left text-slate-600"
+                >
                   <span class="leading-6 wrap-anywhere whitespace-pre-line">{{ $income->notes ?? '—' }}</span>
                 </td>
                 <td role="cell" data-actions class="px-5 py-4">
@@ -166,9 +177,11 @@
   <dialog
     id="income-dialog"
     aria-labelledby="income-title"
-    class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overscroll-contain max-w-lg rounded-2xl bg-white text-slate-900 shadow-xl backdrop:bg-slate-950/50"
+    class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overscroll-contain rounded-2xl bg-white text-slate-900 shadow-xl backdrop:bg-slate-950/50"
   >
-    <h2 id="income-title" class="border-b border-slate-200 px-4 py-4 sm:px-6 text-lg font-semibold">{{ $formTitle }}</h2>
+    <h2 id="income-title" class="border-b border-slate-200 px-4 py-4 text-lg font-semibold sm:px-6">
+      {{ $formTitle }}
+    </h2>
 
     <form
       method="POST"
@@ -278,7 +291,7 @@
   <dialog
     id="delete-income-dialog"
     aria-labelledby="delete-income-title"
-    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-4 shadow-xl sm:p-6 backdrop:bg-slate-950/50"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-4 shadow-xl backdrop:bg-slate-950/50 sm:p-6"
   >
     <h2 id="delete-income-title" class="text-lg font-semibold">Hapus Pemasukan</h2>
     <p class="mt-2 text-sm text-slate-600">Hapus pemasukan <strong id="delete-income-label"></strong>?</p>
