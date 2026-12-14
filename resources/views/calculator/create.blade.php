@@ -10,7 +10,7 @@
       <a
         id="back-to-order"
         href="{{ route('calculator.index') }}"
-        class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 sm:min-h-0 transition hover:text-slate-900"
+        class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-900 sm:min-h-0"
       >
         <span aria-hidden="true">←</span>
         <span>Kembali ke Riwayat</span>
@@ -37,20 +37,20 @@
             </div>
 
             @if ($canRecalculate)
-                <div>
-                  <input id="gcode-file" type="file" accept=".gcode.3mf" class="peer sr-only" />
+              <div>
+                <input id="gcode-file" type="file" accept=".gcode.3mf" class="peer sr-only" />
 
-                  <label
-                    for="gcode-file"
-                    class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl sm:min-h-0 sm:w-auto border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 peer-focus-visible:outline-2 peer-focus-visible:outline-indigo-600"
-                  >
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4 4 4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4" />
-                    </svg>
+                <label
+                  for="gcode-file"
+                  class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition peer-focus-visible:outline-2 peer-focus-visible:outline-indigo-600 hover:bg-indigo-100 sm:min-h-0 sm:w-auto"
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4 4 4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4" />
+                  </svg>
 
-                    Upload G-code
-                  </label>
-                </div>
+                  Upload G-code
+                </label>
+              </div>
             @endif
           </div>
 
@@ -97,7 +97,7 @@
 
           <input type="hidden" name="submission_token" value="{{ $submissionToken }}" />
 
-          <fieldset class="min-w-0" @disabled(! $canRecalculate)>
+          <fieldset class="min-w-0" @disabled (!$canRecalculate)>
             {{-- BERAT --}}
             <div>
               <label for="weight" class="mb-2 block text-sm font-medium text-slate-700">Berat Filament</label>
@@ -189,22 +189,27 @@
 
             {{-- BUTTON --}}
             @if ($canRecalculate)
-            <div class="mt-5">
-              <button
-                type="submit"
-                id="calculate-button"
-                class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Hitung Harga
-              </button>
-            </div>
+              <div class="mt-5">
+                <button
+                  type="submit"
+                  id="calculate-button"
+                  class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Hitung Harga
+                </button>
+              </div>
             @endif
           </fieldset>
         </form>
       </section>
 
       {{-- HASIL INTERNAL --}}
-      <section id="calculation-result" aria-labelledby="calculation-result-title" tabindex="-1" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm [scroll-margin-top:calc(4.5rem+env(safe-area-inset-top))] sm:p-6">
+      <section
+        id="calculation-result"
+        aria-labelledby="calculation-result-title"
+        tabindex="-1"
+        class="[scroll-margin-top:calc(4.5rem+env(safe-area-inset-top))] rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      >
         <div class="mb-6">
           <h2 id="calculation-result-title" class="text-lg font-semibold text-slate-900">Hasil Perhitungan</h2>
           @isset ($calculation)
@@ -222,7 +227,7 @@
               </div>
 
               <div class="rounded-xl bg-slate-50 p-4">
-                <p class="text-xs font-medium text-slate-500">Waktu</p>
+                <p class="text-xs font-medium text-slate-500">Waktu Cetak</p>
                 <p class="mt-1 font-semibold text-slate-900">{{ $hours }} jam {{ $minutes }} menit</p>
               </div>
 
@@ -252,7 +257,14 @@
             {{-- JUMLAH CO SHOPEE --}}
             <div>
               <p class="text-sm text-slate-500">Jumlah CO Shopee</p>
-              <p class="mt-1 text-3xl font-bold text-slate-900">{{ number_format($pricePerItem / ($shopeeUnitPrice ?? 600), 0, ',', '.') }}</p>
+              <p class="mt-1 text-3xl font-bold text-slate-900">{{
+                number_format(
+                  $pricePerItem / ($shopeeUnitPrice ?? 600),
+                  0,
+                  ',',
+                  '.',
+                )
+              }}</p>
             </div>
 
             {{-- TOTAL --}}
@@ -287,7 +299,7 @@
           </div>
         @else
           <div
-            class="flex min-h-36 items-center justify-center sm:min-h-80 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center"
+            class="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center sm:min-h-80"
           >
             <div>
               <p class="font-medium text-slate-700">Belum ada perhitungan</p>
@@ -298,7 +310,7 @@
       </section>
     </div>
 
-    {{-- QUOTATION CUSTOMER - TIDAK DITAMPILKAN --}}
+    {{-- QUOTATION CUSTOMER - TIDAK DITAMPILKAN DIsini letak gambarnya--}}
     @isset ($pricePerItem)
       <div aria-hidden="true" class="pointer-events-none absolute top-0 left-[-9999px]">
         <div id="quotation-card" class="shrink-0 bg-white p-10 text-slate-900" style="width: 720px">
@@ -332,7 +344,17 @@
             {{-- BERAT ASLI --}}
             <div class="flex justify-between gap-8">
               <span class="text-slate-500">Berat Model</span>
-              <span class="font-semibold">{{ number_format($weight, 2, ',', '.') }} gram</span>
+              {{-- <span class="font-semibold">{{ number_format($weight, 2, ',', '.') }} gram</span> --}}
+              <span class="text-xl font-bold"
+                >{{
+                  number_format(
+                    $pricePerItem / ($shopeeUnitPrice ?? 600),
+                    0,
+                    ',',
+                    '.',
+                  )
+                }} gram</span
+              >
             </div>
 
             {{-- ESTIMASI WAKTU --}}
@@ -342,16 +364,16 @@
             </div>
 
             {{-- RASIO --}}
-            <div class="flex justify-between gap-8">
+            {{-- <div class="flex justify-between gap-8">
               <span class="text-slate-500">Rasio</span>
               <span class="font-semibold">{{ number_format($ratio, 2, ',', '.') }}</span>
-            </div>
+            </div> --}}
 
             {{-- METODE PERHITUNGAN HARGA --}}
-            <div class="flex justify-between gap-8">
+            {{-- <div class="flex justify-between gap-8">
               <span class="text-slate-500">Metode Perhitungan Harga</span>
               <span class="font-semibold">{{ $method }}</span>
-            </div>
+            </div> --}}
 
             {{-- JUMLAH CO SHOPEE --}}
           </div>
@@ -360,7 +382,14 @@
           <div class="border-t border-slate-200 pt-6">
             <div class="flex items-end justify-between gap-8">
               <span class="text-sm text-slate-500">Jumlah CO Shopee</span>
-              <span class="text-xl font-bold">{{ number_format($pricePerItem / ($shopeeUnitPrice ?? 600), 0, ',', '.') }}</span>
+              <span class="text-xl font-bold">{{
+                number_format(
+                  $pricePerItem / ($shopeeUnitPrice ?? 600),
+                  0,
+                  ',',
+                  '.',
+                )
+              }}</span>
             </div>
 
             <div class="mt-2 flex items-end justify-between gap-8">
@@ -375,11 +404,11 @@
 
           {{-- KETERANGAN --}}
           <div class="mt-10 border-t border-slate-200 pt-5">
-            <p class="text-xs font-semibold text-slate-600">Keterangan Perhitungan Harga</p>
+            {{-- <p class="text-xs font-semibold text-slate-600">Keterangan Perhitungan Harga</p> --}}
 
-            <div class="mt-3 space-y-3 text-xs leading-5 text-slate-400">
+            {{-- <div class="mt-3 space-y-3 text-xs leading-5 text-slate-400">
               <p>Untuk perhitungan biaya cetak, kami menggunakan dua metode tergantung kompleksitas modelnya. Jika rasio waktu cetak terhadap berat di bawah {{ number_format($ratioLimit ?? 2.5, 1, ',', '.') }}, maka perhitungan menggunakan harga per gram (Rp{{ number_format($pricePerGram ?? 600, 0, ',', '.') }}/g). Namun, jika rasionya di atas atau sama dengan {{ number_format($ratioLimit ?? 2.5, 1, ',', '.') }}, maka perhitungan menggunakan harga per jam cetak (Rp{{ number_format($pricePerHour ?? 25000, 0, ',', '.') }}/jam). Hal ini karena ada beberapa model yang ringan tetapi membutuhkan waktu cetak yang lama, misalnya karena memiliki banyak detail atau support. Dalam kondisi tersebut, biaya lebih dipengaruhi oleh durasi mesin bekerja dibandingkan berat filamennya.</p>
-            </div>
+            </div> --}}
           </div>
         </div>
       </div>
@@ -603,10 +632,7 @@
                         <p class="text-sm font-semibold text-slate-900">Plate ${plate.plate}</p>
 
                         <div class="mt-2 space-y-1">
-                            <div class="flex justify-between gap-2 text-xs">
-                                <span class="text-slate-400">Berat</span>
-                                <span class="font-medium text-slate-700">${plate.weight.toFixed(2)} g</span>
-                            </div>
+
 
                             <div class="flex justify-between gap-2 text-xs">
                                 <span class="text-slate-400">Waktu</span>
