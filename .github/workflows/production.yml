@@ -1,0 +1,91 @@
+name: 3D Volume Studio Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'adityawastu/3d-volume-studio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, curl, zip, gd, intl, bcmath, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+      - name: Install dependencies and build Vite
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci --no-audit --no-fund
+          npm run build
+          test -s public/build/manifest.json
+      - name: Test Laravel with isolated SQLite
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: |
+          APP_KEY="base64:$(openssl rand -base64 32)"
+          export APP_KEY
+          vendor/bin/phpunit
+      - name: Package production assets
+        run: tar -C public -czf build.tar.gz build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: vite-production
+          path: build.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: studio-production
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: vite-production
+      - name: Deploy exact commit and verify HTTPS
+        env:
+          VPS_HOST: ${{ secrets.STUDIO_HOST }}
+          VPS_PORT: ${{ secrets.STUDIO_PORT }}
+          HOST_KEY: ${{ secrets.STUDIO_HOST_KEY }}
+          KEY_B64: ${{ secrets.STUDIO_KEY_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keydir=$(mktemp -d)
+          trap 'rm -rf -- "$keydir"' EXIT
+          printf '%s' "$KEY_B64" | tr -d '\r\n' | base64 -d > "$keydir/key"
+          unset KEY_B64
+          printf 'studio-vps %s\n' "$HOST_KEY" > "$keydir/known_hosts"
+          digest=$(sha256sum build.tar.gz | cut -d' ' -f1)
+          ssh -T -i "$keydir/key" -p "$VPS_PORT" -o BatchMode=yes \
+            -o IdentitiesOnly=yes -o ConnectTimeout=20 -o ServerAliveInterval=20 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=studio-vps \
+            -o UserKnownHostsFile="$keydir/known_hosts" "deploy@$VPS_HOST" \
+            "release $GITHUB_SHA $digest" < build.tar.gz
+          curl -fsS --retry 3 --max-time 20 -o /dev/null https://app.3dvolumestudio.my.id/login
