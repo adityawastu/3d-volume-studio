@@ -1,16 +1,24 @@
-@extends('layouts.auth')
+@extends ('layouts.auth')
 
-@section('title', 'Login')
+@section ('title', 'Login')
 
-@section('content')
+@section ('content')
   <div class="flex min-h-dvh items-center justify-center bg-slate-100 px-4 py-6">
     <div class="w-full max-w-md">
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
         <div class="mb-6 text-center sm:mb-8">
           @if ($studioLogoUrl)
-            <img src="{{ $studioLogoUrl }}" alt="" width="56" height="56" class="mx-auto mb-4 size-14 rounded-2xl object-contain" />
+            <img
+              src="{{ $studioLogoUrl }}"
+              alt=""
+              width="56"
+              height="56"
+              class="mx-auto mb-4 size-14 rounded-2xl object-contain"
+            />
           @else
-            <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white">
+            <div
+              class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white"
+            >
               VS
             </div>
           @endif
@@ -69,6 +77,7 @@
 
             <label for="remember" class="ml-2 text-sm text-slate-600">Ingat saya</label>
           </div>
+          Remote-SSH: Open SSH Configuration File
 
           <button
             type="submit"
